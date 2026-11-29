@@ -6,19 +6,21 @@ GLM-5.2 是智谱 AI 推出的新一代大语言模型，在中文理解、长�
 
 ## 模型列表
 
-网卡列为示例标注，原有记录按 `mlx` 展示。新增 `BW100` 和 `shca(sf_b075)` 配置参考同版本 BW1000 命令，待实机验证。
+网卡列为示例标注，原有记录按 `mlx` 展示。新增配置参考对应 BW1000 或 BW1100 命令，待实机验证。
 
 | 模型权重 | 量化方式 | vLLM 镜像 | 推荐硬件 | 网卡类型 | 卡数 | 部署方式 | 启动命令 |
 | -------- | -------- | --------- | -------- | -------- | ---- | -------- | -------- |
 | [ZhipuAI/GLM-5.2](https://www.modelscope.cn/models/ZhipuAI/GLM-5.2) | BF16 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（144G） | mlx | 16 | IFB | [**`>_`**](#glm-52-ifb-bw1100144g-16x-vllm-0281) |
 |  | BF16 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 32 | IFB | [**`>_`**](#glm-52-ifb-bw1100-32x-vllm-0281) |
+|  | BF16 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1300 | shca | 32 | IFB | [**`>_`**](#glm-52-ifb-bw1300-32x-vllm-0281-shca) |
 |  | BF16 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 32 | IFB | [**`>_`**](#glm-52-ifb-bw1000-32x-vllm-0281) |
-|  | BF16 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca(sf_b075) | 32 | IFB | [**`>_`**](#glm-52-ifb-bw1000-32x-vllm-0281-shcasf_b075) |
+|  | BF16 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca | 32 | IFB | [**`>_`**](#glm-52-ifb-bw1000-32x-vllm-0281-shca) |
 |  | BF16 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW100 | mlx | 32 | IFB | [**`>_`**](#glm-52-ifb-bw100-32x-vllm-0281) |
 |  | BF16 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 32 | IFB | [**`>_`**](#glm-52-ifb-k100_ai-32x-vllm-0281) |
 | [hygon/GLM-5.2-Channel-INT4-w4a8](https://www.modelscope.cn/models/hygon/GLM-5.2-Channel-INT4-w4a8) | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（144G） | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1300 | shca | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1300-8x-vllm-0281-shca) |
 |  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1000-16x-vllm-0281) |
-|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca(sf_b075) | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1000-16x-vllm-0281-shcasf_b075) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1000-16x-vllm-0281-shca) |
 |  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw100-16x-vllm-0281) |
 |  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-k100_ai-8x-vllm-0281) |
 |  | INT4 W4A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-021) |
@@ -28,14 +30,16 @@ GLM-5.2 是智谱 AI 推出的新一代大语言模型，在中文理解、长�
 |  | INT4 W4A8 | [0.15](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-015) |
 | [hygon/GLM-5.2-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/GLM-5.2-Channel-FP8-w8a8) | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（144G） | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100144g-8x-vllm-0281) |
 |  | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
+|  | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1300 | shca | 16 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1300-16x-vllm-0281-shca) |
 |  | FP8 W8A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100144g-8x-vllm-021) |
 |  | FP8 W8A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 16 | 1P1D | [**`>_`**](#glm-52-channel-fp8-w8a8-1p1d-bw1100144g-16x-vllm-021) |
 |  | FP8 W8A8 | [0.18](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100144g-8x-vllm-018) |
 |  | FP8 W8A8 | [0.15](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100144g-8x-vllm-015) |
 | [hygon/GLM-5.2-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/GLM-5.2-Channel-INT8-w8a8) | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（144G） | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100144g-8x-vllm-0281) |
 |  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100-16x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1300 | shca | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1300-16x-vllm-0281-shca) |
 |  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 32 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1000-32x-vllm-0281) |
-|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca(sf_b075) | 32 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1000-32x-vllm-0281-shcasf_b075) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca | 32 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1000-32x-vllm-0281-shca) |
 |  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW100 | mlx | 32 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw100-32x-vllm-0281) |
 |  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-k100_ai-16x-vllm-0281) |
 |  | INT8 W8A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100144g-8x-vllm-021) |
@@ -109,6 +113,128 @@ vllm serve ZhipuAI/GLM-5.2 \
 ```
 
 ### GLM-5.2 IFB BW1100 32x vLLM 0.28.1
+
+在各节点分别执行对应命令；`MASTER_ADDR` 为 rank 0 节点地址，各节点使用相同的 `MASTER_PORT`。
+
+#### rank 0
+
+```bash
+export LMSLIM_USE_GLOBAL_MOE_CACHE=1
+export VLLM_HCU_USE_FUSED_SILU_MUL_QUANT=0
+
+vllm serve ZhipuAI/GLM-5.2 \
+  --trust-remote-code \
+  --tensor-parallel-size 32 \
+  --distributed-executor-backend mp \
+  --nnodes 4 \
+  --node-rank 0 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --kv-cache-dtype fp8_ds_mla \
+  --block-size 64 \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --max-model-len 262144 \
+  --max-num-batched-tokens 16384 \
+  --max-num-seqs 64
+```
+
+#### rank 1
+
+```bash
+export LMSLIM_USE_GLOBAL_MOE_CACHE=1
+export VLLM_HCU_USE_FUSED_SILU_MUL_QUANT=0
+
+vllm serve ZhipuAI/GLM-5.2 \
+  --trust-remote-code \
+  --tensor-parallel-size 32 \
+  --distributed-executor-backend mp \
+  --nnodes 4 \
+  --node-rank 1 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --kv-cache-dtype fp8_ds_mla \
+  --block-size 64 \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --max-model-len 262144 \
+  --max-num-batched-tokens 16384 \
+  --max-num-seqs 64 \
+  --headless
+```
+
+#### rank 2
+
+```bash
+export LMSLIM_USE_GLOBAL_MOE_CACHE=1
+export VLLM_HCU_USE_FUSED_SILU_MUL_QUANT=0
+
+vllm serve ZhipuAI/GLM-5.2 \
+  --trust-remote-code \
+  --tensor-parallel-size 32 \
+  --distributed-executor-backend mp \
+  --nnodes 4 \
+  --node-rank 2 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --kv-cache-dtype fp8_ds_mla \
+  --block-size 64 \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --max-model-len 262144 \
+  --max-num-batched-tokens 16384 \
+  --max-num-seqs 64 \
+  --headless
+```
+
+#### rank 3
+
+```bash
+export LMSLIM_USE_GLOBAL_MOE_CACHE=1
+export VLLM_HCU_USE_FUSED_SILU_MUL_QUANT=0
+
+vllm serve ZhipuAI/GLM-5.2 \
+  --trust-remote-code \
+  --tensor-parallel-size 32 \
+  --distributed-executor-backend mp \
+  --nnodes 4 \
+  --node-rank 3 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --kv-cache-dtype fp8_ds_mla \
+  --block-size 64 \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --max-model-len 262144 \
+  --max-num-batched-tokens 16384 \
+  --max-num-seqs 64 \
+  --headless
+```
+
+### GLM-5.2 IFB BW1300 32x vLLM 0.28.1 shca
+
+参考 BW1100 的示例配置，待实机验证。
+
 
 在各节点分别执行对应命令；`MASTER_ADDR` 为 rank 0 节点地址，各节点使用相同的 `MASTER_PORT`。
 
@@ -346,7 +472,7 @@ vllm serve ZhipuAI/GLM-5.2 \
   --headless
 ```
 
-### GLM-5.2 IFB BW1000 32x vLLM 0.28.1 shca(sf_b075)
+### GLM-5.2 IFB BW1000 32x vLLM 0.28.1 shca
 
 参考同版本 BW1000 的示例配置，待实机验证。
 
@@ -733,6 +859,37 @@ vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
   --max-num-seqs 64
 ```
 
+### GLM-5.2-Channel-INT4-w4a8 IFB BW1300 8x vLLM 0.28.1 shca
+
+参考 BW1100（144G） 的示例配置，待实机验证。
+
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+
+vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
+  --trust-remote-code \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --distributed-executor-backend mp \
+  --dtype bfloat16 \
+  --safetensors-load-strategy prefetch \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --all2all-backend allgather_reducescatter \
+  --kv-cache-dtype fp8_ds_mla \
+  --block-size 64 \
+  --enable-prefix-caching \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"use_local_argmax_reduction":false}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --no-async-scheduling \
+  --max-model-len 262144 \
+  --max-num-batched-tokens 16384 \
+  --max-num-seqs 64
+```
+
 ### GLM-5.2-Channel-INT4-w4a8 IFB BW1000 16x vLLM 0.28.1
 
 #### rank 0
@@ -802,7 +959,7 @@ vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
   --headless
 ```
 
-### GLM-5.2-Channel-INT4-w4a8 IFB BW1000 16x vLLM 0.28.1 shca(sf_b075)
+### GLM-5.2-Channel-INT4-w4a8 IFB BW1000 16x vLLM 0.28.1 shca
 
 参考同版本 BW1000 的示例配置，待实机验证。
 
@@ -1284,6 +1441,80 @@ vllm serve hygon/GLM-5.2-Channel-FP8-w8a8 \
   --headless
 ```
 
+### GLM-5.2-Channel-FP8-w8a8 IFB BW1300 16x vLLM 0.28.1 shca
+
+参考 BW1100 的示例配置，待实机验证。
+
+
+在各节点分别执行对应命令；`MASTER_ADDR` 为 rank 0 节点地址，各节点使用相同的 `MASTER_PORT`。
+
+#### rank 0
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export NCCL_CROSS_NIC=0
+export VLLM_PP_LAYER_PARTITION=38,40
+
+vllm serve hygon/GLM-5.2-Channel-FP8-w8a8 \
+  --trust-remote-code \
+  --tensor-parallel-size 8 \
+  --pipeline-parallel-size 2 \
+  --enable-expert-parallel \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 0 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --safetensors-load-strategy prefetch \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --all2all-backend allgather_reducescatter \
+  --kv-cache-dtype fp8_ds_mla \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"attention_backend":"FLASHMLA_SPARSE"}' \
+  --max-model-len -1 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64
+```
+
+#### rank 1
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export NCCL_CROSS_NIC=0
+export VLLM_PP_LAYER_PARTITION=38,40
+
+vllm serve hygon/GLM-5.2-Channel-FP8-w8a8 \
+  --trust-remote-code \
+  --tensor-parallel-size 8 \
+  --pipeline-parallel-size 2 \
+  --enable-expert-parallel \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 1 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --safetensors-load-strategy prefetch \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --all2all-backend allgather_reducescatter \
+  --kv-cache-dtype fp8_ds_mla \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"attention_backend":"FLASHMLA_SPARSE"}' \
+  --max-model-len -1 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --headless
+```
+
 ### GLM-5.2-Channel-FP8-w8a8 IFB BW1100(144G) 8x vLLM 0.21
 
 ```bash
@@ -1552,6 +1783,80 @@ vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
   --headless
 ```
 
+### GLM-5.2-Channel-INT8-w8a8 IFB BW1300 16x vLLM 0.28.1 shca
+
+参考 BW1100 的示例配置，待实机验证。
+
+
+在各节点分别执行对应命令；`MASTER_ADDR` 为 rank 0 节点地址，各节点使用相同的 `MASTER_PORT`。
+
+#### rank 0
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export NCCL_CROSS_NIC=0
+export VLLM_PP_LAYER_PARTITION=38,40
+
+vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --tensor-parallel-size 8 \
+  --pipeline-parallel-size 2 \
+  --enable-expert-parallel \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 0 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --safetensors-load-strategy prefetch \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --all2all-backend allgather_reducescatter \
+  --kv-cache-dtype fp8_ds_mla \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"attention_backend":"FLASHMLA_SPARSE"}' \
+  --max-model-len -1 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64
+```
+
+#### rank 1
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export NCCL_CROSS_NIC=0
+export VLLM_PP_LAYER_PARTITION=38,40
+
+vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --tensor-parallel-size 8 \
+  --pipeline-parallel-size 2 \
+  --enable-expert-parallel \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 1 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --dtype bfloat16 \
+  --safetensors-load-strategy prefetch \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend aiter \
+  --all2all-backend allgather_reducescatter \
+  --kv-cache-dtype fp8_ds_mla \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"attention_backend":"FLASHMLA_SPARSE"}' \
+  --max-model-len -1 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --headless
+```
+
 ### GLM-5.2-Channel-INT8-w8a8 IFB BW1000 32x vLLM 0.28.1
 
 在各节点分别执行对应命令；`MASTER_ADDR` 为 rank 0 节点地址，各节点使用相同的 `MASTER_PORT`。
@@ -1691,7 +1996,7 @@ vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
   --gpu-memory-utilization 0.95
 ```
 
-### GLM-5.2-Channel-INT8-w8a8 IFB BW1000 32x vLLM 0.28.1 shca(sf_b075)
+### GLM-5.2-Channel-INT8-w8a8 IFB BW1000 32x vLLM 0.28.1 shca
 
 参考同版本 BW1000 的示例配置，待实机验证。
 
