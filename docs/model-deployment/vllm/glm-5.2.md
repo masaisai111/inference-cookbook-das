@@ -23,10 +23,8 @@ GLM-5.2 是智谱 AI 推出的新一代大语言模型，在中文理解、长�
 |  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-k100_ai-8x-vllm-0281) |
 |  | INT4 W4A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-021) |
 |  | INT4 W4A8 | [0.21](../docker_images.md) | BW1000 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1000-16x-vllm-021) |
-|  | INT4 W4A8 | 0.21 | BW100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw100-16x-vllm-021) |
 |  | INT4 W4A8 | [0.18](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-018) |
 |  | INT4 W4A8 | [0.18](../docker_images.md) | BW1000 | mlx | 16 | PP2+TP8 | [**`>_`**](#glm-52-channel-int4-w4a8-pp2tp8-bw1000-16x-vllm-018) |
-|  | INT4 W4A8 | 0.18 | BW100 | mlx | 16 | PP2+TP8 | [**`>_`**](#glm-52-channel-int4-w4a8-pp2tp8-bw100-16x-vllm-018) |
 |  | INT4 W4A8 | [0.15](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int4-w4a8-ifb-bw1100144g-8x-vllm-015) |
 | [hygon/GLM-5.2-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/GLM-5.2-Channel-FP8-w8a8) | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（144G） | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100144g-8x-vllm-0281) |
 |  | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
@@ -42,10 +40,8 @@ GLM-5.2 是智谱 AI 推出的新一代大语言模型，在中文理解、长�
 |  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-k100_ai-16x-vllm-0281) |
 |  | INT8 W8A8 | [0.21](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100144g-8x-vllm-021) |
 |  | INT8 W8A8 | [0.21](../docker_images.md) | BW1000 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1000-16x-vllm-021) |
-|  | INT8 W8A8 | 0.21 | BW100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw100-16x-vllm-021) |
 |  | INT8 W8A8 | [0.18](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100144g-8x-vllm-018) |
 |  | INT8 W8A8 | [0.18](../docker_images.md) | BW1000 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1000-16x-vllm-018) |
-|  | INT8 W8A8 | 0.18 | BW100 | mlx | 16 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw100-16x-vllm-018) |
 |  | INT8 W8A8 | [0.15](../docker_images.md) | BW1100(144G) | mlx | 8 | IFB | [**`>_`**](#glm-52-channel-int8-w8a8-ifb-bw1100144g-8x-vllm-015) |
 |  | INT8 W8A8 | [0.15](../docker_images.md) | BW1100(144G) | mlx | 24 | 1P1D | [**`>_`**](#glm-52-channel-int8-w8a8-1p1d-bw1100144g-24x-vllm-015) |
 
@@ -1073,76 +1069,6 @@ vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
 
 ```
 
-### GLM-5.2-Channel-INT4-w4a8 IFB BW100 16x vLLM 0.21
-
-参考同版本 BW1000 的示例配置，待实机验证。
-
-
-以下示例为双节点部署，请将 `<master_node_ip>` 替换为主节点 IP。
-
-#### Node 0
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --moe-backend aiter \
-    --attention-backend FLASHMLA_SPARSE \
-    --enable-auto-tool-choice \
-    --tool-call-parser glm47 \
-    --reasoning-parser glm45 \
-    --master-addr <master_node_ip> \
-    --nnodes 2 \
-    --node-rank 0
-
-```
-
-#### Node 1
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --moe-backend aiter \
-    --attention-backend FLASHMLA_SPARSE \
-    --enable-auto-tool-choice \
-    --tool-call-parser glm47 \
-    --reasoning-parser glm45 \
-    --master-addr <master_node_ip> \
-    --nnodes 2 \
-    --node-rank 1 \
-    --headless
-
-```
-
 ### GLM-5.2-Channel-INT4-w4a8 IFB BW1100(144G) 8x vLLM 0.18
 
 以下示例为单节点部署。
@@ -1170,62 +1096,6 @@ vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
 ```
 
 ### GLM-5.2-Channel-INT4-w4a8 PP2+TP8 BW1000 16x vLLM 0.18
-
-以下示例为双节点PP+MTP部署。
-
-#### Node 1
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export VLLM_ROCM_USE_AITER_MOE=1
-export VLLM_HCU_USE_FLASHMLA=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    -tp 8 \
-    -pp 2 \
-    --max-model-len 56320 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-batched-tokens 8192 \
-    --kv-cache-dtype fp8_ds_mla \
-    --speculative_config '{"method": "mtp", "num_speculative_tokens": 2}' \
-    --no-async-scheduling \
-    --nnodes 2 \
-    --node-rank 0 \
-    --master-addr <node1_ip>
-```
-
-#### Node 2
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export VLLM_ROCM_USE_AITER_MOE=1
-export VLLM_HCU_USE_FLASHMLA=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT4-w4a8 \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    -tp 8 \
-    -pp 2 \
-    --max-model-len 56320 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-batched-tokens 8192 \
-    --kv-cache-dtype fp8_ds_mla \
-    --speculative_config '{"method": "mtp", "num_speculative_tokens": 2}' \
-    --no-async-scheduling \
-    --nnodes 2 \
-    --node-rank 1 \
-    --master-addr <node1_ip> \
-    --headless
-```
-
-### GLM-5.2-Channel-INT4-w4a8 PP2+TP8 BW100 16x vLLM 0.18
-
-参考同版本 BW1000 的示例配置，待实机验证。
-
 
 以下示例为双节点PP+MTP部署。
 
@@ -2269,76 +2139,6 @@ vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
     --reasoning-parser glm45
 ```
 
-### GLM-5.2-Channel-INT8-w8a8 IFB BW100 16x vLLM 0.21
-
-参考同版本 BW1000 的示例配置，待实机验证。
-
-
-以下示例为双节点部署，请根据实际情况修改 `<node1_ip>`。
-
-#### Node 1
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
-    -q slimquant_marlin \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2,
-        "quantization":"slimquant_marlin"
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --attention-backend FLASHMLA_SPARSE \
-    --nnodes 2 \
-    --node-rank 0 \
-    --master-addr <node1_ip> \
-    --enable-auto-tool-choice \
-    --tool-call-parser glm47 \
-    --reasoning-parser glm45
-```
-
-#### Node 2
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
-    -q slimquant_marlin \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2,
-        "quantization":"slimquant_marlin"
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --attention-backend FLASHMLA_SPARSE \
-    --nnodes 2 \
-    --node-rank 1 \
-    --master-addr <node1_ip> \
-    --headless \
-    --enable-auto-tool-choice \
-    --tool-call-parser glm47 \
-    --reasoning-parser glm45
-```
-
 ### GLM-5.2-Channel-INT8-w8a8 IFB BW1100(144G) 8x vLLM 0.18
 
 以下示例为单节点部署。
@@ -2367,70 +2167,6 @@ vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
 ```
 
 ### GLM-5.2-Channel-INT8-w8a8 IFB BW1000 16x vLLM 0.18
-
-以下示例为双节点部署，请根据实际情况修改 `<node1_ip>`。
-
-#### Node 1
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export VLLM_HCU_USE_FLASHMLA=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
-    -q slimquant_marlin \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2,
-        "quantization":"slimquant_marlin"
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --nnodes 2 \
-    --node-rank 0 \
-    --master-addr <node1_ip>
-```
-
-#### Node 2
-
-```bash
-export VLLM_USE_MODELSCOPE=1
-export VLLM_HCU_USE_FLASHMLA=1
-export LMSLIM_USE_GLOBAL_MOE_CACHE=1
-
-vllm serve hygon/GLM-5.2-Channel-INT8-w8a8 \
-    -q slimquant_marlin \
-    --trust-remote-code \
-    --dtype bfloat16 \
-    --max-model-len 65536 \
-    --max-num-batched-tokens 8192 \
-    -tp 16 \
-    --gpu-memory-utilization 0.92 \
-    --max-num-seqs 64 \
-    --block-size 64 \
-    --speculative_config '{
-        "method":"deepseek_mtp",
-        "num_speculative_tokens":2,
-        "quantization":"slimquant_marlin"
-    }' \
-    --kv-cache-dtype fp8_ds_mla \
-    --nnodes 2 \
-    --node-rank 1 \
-    --master-addr <node1_ip> \
-    --headless
-```
-
-### GLM-5.2-Channel-INT8-w8a8 IFB BW100 16x vLLM 0.18
-
-参考同版本 BW1000 的示例配置，待实机验证。
-
 
 以下示例为双节点部署，请根据实际情况修改 `<node1_ip>`。
 
