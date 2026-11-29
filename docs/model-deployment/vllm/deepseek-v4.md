@@ -6,35 +6,39 @@ DeepSeek-V4 是 DeepSeek 系列大语言模型，本文档提供其在 vLLM 上�
 
 ## 模型列表
 
-| 模型权重 | 量化方式 | vLLM 镜像 | 推荐硬件 | 卡数 | 部署方式 | 启动命令 |
-| -------- | -------- | --------- | -------- | ---- | -------- | -------- |
-| [hygon/DeepSeek-V4-Flash-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-Channel-FP8-w8a8) | FP8 W8A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-fp8-w8a8-ifb-bw1100-8x-vllm-0281) |
-|  | FP8 W8A8 | 0.28.1 | BW1100（96G） | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-fp8-w8a8-ifb-bw110096g-8x-vllm-0281) |
-| [hygon/DeepSeek-V4-Flash-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-Channel-INT8-w8a8) | INT8 W8A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-bw1100-8x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | BW1000 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-bw1000-8x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | K100_AI | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-k100_ai-8x-vllm-0281) |
-| [hygon/DeepSeek-V4-Flash-0731-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-Channel-FP8-w8a8) | FP8 W8A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-fp8-w8a8-ifb-bw1100-8x-vllm-0281) |
-|  | FP8 W8A8 | 0.28.1 | BW1100（96G） | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-fp8-w8a8-ifb-bw110096g-8x-vllm-0281) |
-| [hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8) | INT8 W8A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw1100-8x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | BW1100（96G） | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw110096g-8x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | BW1000 | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw1000-16x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | K100_AI | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-k100_ai-16x-vllm-0281) |
-| [hygon/DeepSeek-V4-Flash-0731-W4A8-INT4-Channel-Attn-W8A8-INT8-Channel](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-W4A8-INT4-Channel-Attn-W8A8-INT8-Channel) | INT4 W4A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw1100-8x-vllm-0281) |
-|  | INT4 W4A8 | 0.28.1 | BW1100（96G） | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw110096g-8x-vllm-0281) |
-|  | INT4 W4A8 | 0.28.1 | BW1000 | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw1000-8x-vllm-0281) |
-|  | INT4 W4A8 | 0.28.1 | K100_AI | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-k100_ai-8x-vllm-0281) |
-| [hygon/DeepSeek-V4-Pro-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-Channel-FP8-w8a8) | FP8 | 0.28.1 | BW1100 | 16 | IFB | [**`>_`**](#deepseek-v4-pro-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
-|  | FP8 | 0.28.1 | BW1100（96G） | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-fp8-w8a8-ifb-bw110096g-32x-vllm-0281) |
-| [hygon/DeepSeek-V4-Pro-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-Channel-INT8-w8a8) | INT8 W8A8 | 0.28.1 | BW1100 | 16 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw1100-16x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | BW1100（96G） | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw110096g-32x-vllm-0281) |
-|  | INT8 W8A8 | 0.28.1 | BW1000 | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw1000-32x-vllm-0281) |
-| [hygon/DeepSeek-V4-Pro-0813-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-Channel-FP8-w8a8) | FP8 | 0.28.1 | BW1100 | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
-|  | FP8 | 0.28.1 | BW1100（96G） | 32 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-fp8-w8a8-ifb-bw110096g-32x-vllm-0281) |
-| [hygon/DeepSeek-V4-Pro-0813-INT8-Channel](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-INT8-Channel) | INT8 | 0.28.1 | BW1100 | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-int8-channel-ifb-bw1100-16x-vllm-0281) |
-|  | INT8 | 0.28.1 | BW1100（96G） | 32 | IFB | [**`>_`**](#deepseek-v4-pro-0813-int8-channel-ifb-bw110096g-32x-vllm-0281) |
-| [hygon/DeepSeek-V4-Pro-0813-Channel-INT4-w4a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-Channel-INT4-w4a8) | INT4 W4A8 | 0.28.1 | BW1100 | 8 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw1100-8x-vllm-0281) |
-|  | INT4 W4A8 | 0.28.1 | BW1100（96G） | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw110096g-16x-vllm-0281) |
-|  | INT4 W4A8 | 0.28.1 | BW1000 | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw1000-16x-vllm-0281) |
+网卡列为示例标注，原有记录按 `mlx` 展示。新增 `BW100` 和 `shca(sf_b075)` 配置参考本页 BW1000 命令，待实机验证。
+
+| 模型权重 | 量化方式 | vLLM 镜像 | 推荐硬件 | 网卡类型 | 卡数 | 部署方式 | 启动命令 |
+| -------- | -------- | --------- | -------- | -------- | ---- | -------- | -------- |
+| [hygon/DeepSeek-V4-Flash-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-Channel-FP8-w8a8) | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-fp8-w8a8-ifb-bw1100-8x-vllm-0281) |
+|  | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-fp8-w8a8-ifb-bw110096g-8x-vllm-0281) |
+| [hygon/DeepSeek-V4-Flash-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-Channel-INT8-w8a8) | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-bw1100-8x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-bw1000-8x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-channel-int8-w8a8-ifb-k100_ai-8x-vllm-0281) |
+| [hygon/DeepSeek-V4-Flash-0731-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-Channel-FP8-w8a8) | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-fp8-w8a8-ifb-bw1100-8x-vllm-0281) |
+|  | FP8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-fp8-w8a8-ifb-bw110096g-8x-vllm-0281) |
+| [hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8) | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw1100-8x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw110096g-8x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw1000-16x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-shcasf_b075) | BW1000 | shca(sf_b075) | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw1000-16x-vllm-0281-shcasf_b075) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW100 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-bw100-16x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-flash-0731-channel-int8-w8a8-ifb-k100_ai-16x-vllm-0281) |
+| [hygon/DeepSeek-V4-Flash-0731-W4A8-INT4-Channel-Attn-W8A8-INT8-Channel](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Flash-0731-W4A8-INT4-Channel-Attn-W8A8-INT8-Channel) | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw1100-8x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw110096g-8x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-bw1000-8x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | K100_AI | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-flash-0731-w4a8-int4-channel-attn-w8a8-int8-channel-ifb-k100_ai-8x-vllm-0281) |
+| [hygon/DeepSeek-V4-Pro-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-Channel-FP8-w8a8) | FP8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
+|  | FP8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-fp8-w8a8-ifb-bw110096g-32x-vllm-0281) |
+| [hygon/DeepSeek-V4-Pro-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-Channel-INT8-w8a8) | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw1100-16x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw110096g-32x-vllm-0281) |
+|  | INT8 W8A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 32 | IFB | [**`>_`**](#deepseek-v4-pro-channel-int8-w8a8-ifb-bw1000-32x-vllm-0281) |
+| [hygon/DeepSeek-V4-Pro-0813-Channel-FP8-w8a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-Channel-FP8-w8a8) | FP8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-fp8-w8a8-ifb-bw1100-16x-vllm-0281) |
+|  | FP8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 32 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-fp8-w8a8-ifb-bw110096g-32x-vllm-0281) |
+| [hygon/DeepSeek-V4-Pro-0813-INT8-Channel](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-INT8-Channel) | INT8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-int8-channel-ifb-bw1100-16x-vllm-0281) |
+|  | INT8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 32 | IFB | [**`>_`**](#deepseek-v4-pro-0813-int8-channel-ifb-bw110096g-32x-vllm-0281) |
+| [hygon/DeepSeek-V4-Pro-0813-Channel-INT4-w4a8](https://www.modelscope.cn/models/hygon/DeepSeek-V4-Pro-0813-Channel-INT4-w4a8) | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100 | mlx | 8 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw1100-8x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1100（96G） | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw110096g-16x-vllm-0281) |
+|  | INT4 W4A8 | [0.28.1](../docker_images.md#vllm-0281-mlx) | BW1000 | mlx | 16 | IFB | [**`>_`**](#deepseek-v4-pro-0813-channel-int4-w4a8-ifb-bw1000-16x-vllm-0281) |
 
 
 ### 0.28.1 平台支持说明
@@ -302,6 +306,186 @@ vllm serve hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 \
 ### DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 IFB BW1000 16x vLLM 0.28.1
 
 在各节点分别执行对应命令；`MASTER_ADDR` 和 `DATA_PARALLEL_ADDRESS` 均填写 rank 0 节点地址，`MASTER_PORT` 和 `DATA_PARALLEL_RPC_PORT` 分别使用两个不同的可用端口。每个变量的取值须在所有节点保持一致，curl请求地址：${MASTER_ADDR}，默认端口：8000。
+
+#### rank 0
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
+
+vllm serve hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --gpu-memory-utilization 0.9 \
+  --model-loader-extra-config '{"enable_multithread_load":true,"num_threads":2}' \
+  --tensor-parallel-size 4 \
+  --enable-expert-parallel \
+  --data-parallel-size 4 \
+  --data-parallel-size-local 2 \
+  --data-parallel-backend mp \
+  --distributed-executor-backend mp \
+  --api-server-count 1 \
+  --nnodes 2 \
+  --node-rank 0 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --data-parallel-address "${DATA_PARALLEL_ADDRESS}" \
+  --data-parallel-rpc-port "${DATA_PARALLEL_RPC_PORT}" \
+  --tokenizer-mode deepseek_v4 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend triton \
+  --kv-cache-dtype fp8_e4m3 \
+  --block-size 256 \
+  --enable-prefix-caching \
+  --speculative-config '{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic"}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser deepseek_v4 \
+  --reasoning-parser deepseek_v4 \
+  --reasoning-config '{"reasoning_parser":"deepseek_v4","reasoning_start_str":"","reasoning_end_str":""}' \
+  --default-chat-template-kwargs '{"reasoning_effort":"low"}' \
+  --no-async-scheduling \
+  --max-model-len 65536 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --disable-custom-all-reduce
+```
+
+#### rank 1
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
+
+vllm serve hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --gpu-memory-utilization 0.9 \
+  --model-loader-extra-config '{"enable_multithread_load":true,"num_threads":2}' \
+  --tensor-parallel-size 4 \
+  --enable-expert-parallel \
+  --data-parallel-size 4 \
+  --data-parallel-size-local 2 \
+  --data-parallel-backend mp \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 1 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --data-parallel-address "${DATA_PARALLEL_ADDRESS}" \
+  --data-parallel-rpc-port "${DATA_PARALLEL_RPC_PORT}" \
+  --headless \
+  --tokenizer-mode deepseek_v4 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend triton \
+  --kv-cache-dtype fp8_e4m3 \
+  --block-size 256 \
+  --enable-prefix-caching \
+  --speculative-config '{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic"}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser deepseek_v4 \
+  --reasoning-parser deepseek_v4 \
+  --reasoning-config '{"reasoning_parser":"deepseek_v4","reasoning_start_str":"","reasoning_end_str":""}' \
+  --default-chat-template-kwargs '{"reasoning_effort":"low"}' \
+  --no-async-scheduling \
+  --max-model-len 65536 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --disable-custom-all-reduce
+```
+
+### DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 IFB BW1000 16x vLLM 0.28.1 shca(sf_b075)
+
+参考 BW1000 的示例配置，待实机验证。
+
+`MASTER_ADDR` 和 `DATA_PARALLEL_ADDRESS` 填 rank 0 的 IP，`MASTER_PORT` 与 `DATA_PARALLEL_RPC_PORT` 取不同值，并在两节点保持一致。
+
+#### rank 0
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
+
+vllm serve hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --gpu-memory-utilization 0.9 \
+  --model-loader-extra-config '{"enable_multithread_load":true,"num_threads":2}' \
+  --tensor-parallel-size 4 \
+  --enable-expert-parallel \
+  --data-parallel-size 4 \
+  --data-parallel-size-local 2 \
+  --data-parallel-backend mp \
+  --distributed-executor-backend mp \
+  --api-server-count 1 \
+  --nnodes 2 \
+  --node-rank 0 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --data-parallel-address "${DATA_PARALLEL_ADDRESS}" \
+  --data-parallel-rpc-port "${DATA_PARALLEL_RPC_PORT}" \
+  --tokenizer-mode deepseek_v4 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend triton \
+  --kv-cache-dtype fp8_e4m3 \
+  --block-size 256 \
+  --enable-prefix-caching \
+  --speculative-config '{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic"}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser deepseek_v4 \
+  --reasoning-parser deepseek_v4 \
+  --reasoning-config '{"reasoning_parser":"deepseek_v4","reasoning_start_str":"","reasoning_end_str":""}' \
+  --default-chat-template-kwargs '{"reasoning_effort":"low"}' \
+  --no-async-scheduling \
+  --max-model-len 65536 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --disable-custom-all-reduce
+```
+
+#### rank 1
+
+```bash
+export NCCL_GRAPH_MIXING_SUPPORT=1
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
+
+vllm serve hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 \
+  --trust-remote-code \
+  --gpu-memory-utilization 0.9 \
+  --model-loader-extra-config '{"enable_multithread_load":true,"num_threads":2}' \
+  --tensor-parallel-size 4 \
+  --enable-expert-parallel \
+  --data-parallel-size 4 \
+  --data-parallel-size-local 2 \
+  --data-parallel-backend mp \
+  --distributed-executor-backend mp \
+  --nnodes 2 \
+  --node-rank 1 \
+  --master-addr "${MASTER_ADDR}" \
+  --master-port "${MASTER_PORT}" \
+  --data-parallel-address "${DATA_PARALLEL_ADDRESS}" \
+  --data-parallel-rpc-port "${DATA_PARALLEL_RPC_PORT}" \
+  --headless \
+  --tokenizer-mode deepseek_v4 \
+  --attention-backend FLASHMLA_SPARSE \
+  --moe-backend triton \
+  --kv-cache-dtype fp8_e4m3 \
+  --block-size 256 \
+  --enable-prefix-caching \
+  --speculative-config '{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic"}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser deepseek_v4 \
+  --reasoning-parser deepseek_v4 \
+  --reasoning-config '{"reasoning_parser":"deepseek_v4","reasoning_start_str":"","reasoning_end_str":""}' \
+  --default-chat-template-kwargs '{"reasoning_effort":"low"}' \
+  --no-async-scheduling \
+  --max-model-len 65536 \
+  --max-num-batched-tokens 8192 \
+  --max-num-seqs 64 \
+  --disable-custom-all-reduce
+```
+
+### DeepSeek-V4-Flash-0731-Channel-INT8-w8a8 IFB BW100 16x vLLM 0.28.1
+
+参考 BW1000 的示例配置，待实机验证。
+
+`MASTER_ADDR` 和 `DATA_PARALLEL_ADDRESS` 填 rank 0 的 IP，`MASTER_PORT` 与 `DATA_PARALLEL_RPC_PORT` 取不同值，并在两节点保持一致。
 
 #### rank 0
 
