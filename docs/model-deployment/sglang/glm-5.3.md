@@ -26,6 +26,8 @@ GLM-5.3 是智谱（Z.ai）推出的开放权重大语言模型，属于 GLM-5 �
 
 GLM-5.3-Flash 在 BW1000 上的同规格 PD 配置按 mlx、shca 的顺序排列。网卡类型见各启动章节。
 
+GLM-5.3-Flash 的 PD 命令从当前 Bash 环境读取节点 IP。运行前，按命令实际引用的变量设置 `ENCODER_IP`（Encoder）、`PREFILL_IP`（Prefill）、`DECODE_RANK0_IP`（Decode rank 0）和 `DECODE_RANK1_IP`（Decode rank 1）。
+
 ## 启动命令
 
 ### GLM-5.3-Channel-FP8-w8a8 IFB scaleX40-3G 8x SGLang 0.5.18
@@ -1021,7 +1023,7 @@ sglang serve \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 将 `<EP_CONFIG_PATH>` 替换为 [ep_config.json](./configs/glm-5.3-flash/ep_config.json) 在容器内的路径。
 
@@ -1126,9 +1128,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -1278,9 +1277,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -1435,10 +1431,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -1593,9 +1585,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -1629,7 +1618,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo_mooncake.json)。
 
@@ -1638,8 +1627,6 @@ python3 -m sglang_router.launch_router \
 #### Mooncake Master
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${PREFILL_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -1679,8 +1666,6 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${PREFILL_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -1729,9 +1714,6 @@ exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
 #### Encoder
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -1832,9 +1814,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${PREFILL_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -1982,10 +1961,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${DECODE_RANK0_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -2137,11 +2112,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export NODE_IP="${DECODE_RANK1_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -2293,10 +2263,6 @@ sglang serve \
 #### Router
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -2333,7 +2299,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo_mooncake.json)。
 
@@ -2342,9 +2308,6 @@ python3 -m sglang_router.launch_router \
 #### Mooncake Master
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2378,9 +2341,6 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2423,9 +2383,6 @@ exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
 #### Encoder
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2513,10 +2470,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export P_HOST="${PREFILL_IP}"
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
@@ -2654,10 +2607,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2798,11 +2747,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2943,9 +2887,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export M_HOST="${PREFILL_IP}"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -3069,7 +3010,7 @@ sglang serve \
 
 ### GLM-5.3-Flash-Channel-FP8-w8a8 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 将 `<EP_CONFIG_PATH>` 替换为 [ep_config.json](./configs/glm-5.3-flash/ep_config.json) 在容器内的路径。
 
@@ -3178,9 +3119,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -3335,9 +3273,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -3514,10 +3449,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -3694,9 +3625,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -3732,7 +3660,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1100 17x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -3842,9 +3770,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -3989,9 +3914,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4144,9 +4066,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4183,7 +4102,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -4293,9 +4212,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4440,9 +4356,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4595,10 +4508,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4751,9 +4660,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export ROUTER_HOST=0.0.0.0
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
@@ -4790,7 +4696,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 17x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -4799,8 +4705,6 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -4910,9 +4814,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${PREFILL_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -5065,9 +4966,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${DECODE_RANK0_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -5224,10 +5122,6 @@ sglang serve \
 #### Router
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5273,7 +5167,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -5282,8 +5176,6 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5393,9 +5285,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-
 export NODE_IP="${PREFILL_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -5548,9 +5437,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${DECODE_RANK0_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -5710,10 +5596,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export NODE_IP="${DECODE_RANK1_IP}"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
@@ -5873,10 +5755,6 @@ sglang serve \
 #### Router
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export NODE_IP="${ENCODER_IP}"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5922,7 +5800,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 17x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -5931,8 +5809,6 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6022,10 +5898,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6159,9 +6031,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6301,9 +6170,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6327,7 +6193,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。运行前，将命令开头的地址占位符替换为对应节点的实际 IP，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -6338,8 +6204,6 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6429,10 +6293,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6566,9 +6426,6 @@ sglang serve \
 #### D node 0
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6708,10 +6565,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-ENCODER_IP="<ENCODER_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-DECODE_RANK1_IP="<DECODE_RANK1_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
@@ -6851,9 +6704,6 @@ sglang serve \
 #### Router
 
 ```bash
-PREFILL_IP="<PREFILL_IP>"
-DECODE_RANK0_IP="<DECODE_RANK0_IP>"
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
 export ROUTER_HOST="${ROUTER_HOST:-${DECODE_RANK0_IP}}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
