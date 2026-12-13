@@ -1,0 +1,18 @@
+{
+  "cpu:0": [["shca_0"], ["shca_1", "shca_2", "shca_3"]],
+  "cpu:1": [["shca_1"], ["shca_0", "shca_2", "shca_3"]],
+  "cpu:2": [["shca_0"], ["shca_1", "shca_3", "shca_2"]],
+  "cpu:3": [["shca_0"], ["shca_1", "shca_3", "shca_2"]],
+  "cpu:4": [["shca_2"], ["shca_3", "shca_0", "shca_1"]],
+  "cpu:5": [["shca_3"], ["shca_2", "shca_0", "shca_1"]],
+  "cpu:6": [["shca_2"], ["shca_3", "shca_1", "shca_0"]],
+  "cpu:7": [["shca_2"], ["shca_3", "shca_0", "shca_1"]],
+  "hip:0": [["shca_0"], ["shca_2", "shca_1", "shca_3"]],
+  "hip:1": [["shca_1"], ["shca_0", "shca_2", "shca_3"]],
+  "hip:2": [["shca_0"], ["shca_1", "shca_3", "shca_2"]],
+  "hip:3": [["shca_1"], ["shca_3", "shca_0", "shca_2"]],
+  "hip:4": [["shca_2"], ["shca_0", "shca_3", "shca_1"]],
+  "hip:5": [["shca_3"], ["shca_2", "shca_0", "shca_1"]],
+  "hip:6": [["shca_2"], ["shca_3", "shca_0", "shca_1"]],
+  "hip:7": [["shca_3"], ["shca_1", "shca_2", "shca_0"]]
+}
