@@ -901,7 +901,6 @@ sglang serve \
 
 ```bash
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -945,9 +944,7 @@ export ROCSHMEM_GDA_NUM_QPS_DEFAULT_CTX=288
 export ROCSHMEM_MAX_NUM_CONTEXTS=96
 export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=512
-
 export GPU_MAX_HW_QUEUES=3
-
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
@@ -1024,21 +1021,14 @@ sglang serve \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1121,12 +1111,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend ${ENCODER_TRANSFER_BACKEND} \
-  --disaggregation-ib-device ${EPD_RDMA_DEVICES} \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static ${ENCODER_MEM_FRACTION} \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -1136,14 +1126,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1231,9 +1214,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -1244,8 +1227,8 @@ sglang serve \
   --disable-chunked-prefix-cache \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${PD_IB_DEVICES} \
-  --mem-fraction-static ${P_MEM_FRACTION:-0.85} \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-mamba-cache-size 96 \
   --mamba-radix-cache-strategy extra_buffer \
@@ -1273,7 +1256,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --reasoning-parser glm45 \
   --tool-call-parser glm47 \
   --grammar-backend xgrammar \
@@ -1292,14 +1275,7 @@ sglang serve \
 #### D node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1395,15 +1371,15 @@ export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/int8/hipblaslt.config"
 sglang serve \
   --nnodes 2 \
   --node-rank 0 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W8A8-INT8 \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -1432,7 +1408,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${PD_IB_DEVICES} \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -1446,21 +1422,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-kda-replayssm-spec
 ```
 
 #### D node 1
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1556,15 +1525,15 @@ export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/int8/hipblaslt.config"
 sglang serve \
   --nnodes 2 \
   --node-rank 1 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W8A8-INT8 \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -1593,7 +1562,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${PD_IB_DEVICES} \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -1607,21 +1576,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1641,12 +1603,12 @@ export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
-  --host "${ROUTER_HOST}" \
+  --host 0.0.0.0 \
   --port 30001 \
-  --prometheus-port "${ROUTER_PROM_PORT:-11025}" \
+  --prometheus-port 11025 \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --policy cache_aware \
   --request-timeout-secs 72000 --worker-startup-timeout-secs 3600 \
   --disable-retries --max-payload-size 536870912
@@ -1654,7 +1616,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo_mooncake.json)。
 
@@ -1663,29 +1625,22 @@ python3 -m sglang_router.launch_router \
 #### Mooncake Master
 
 ```bash
-export NODE_IP=prefill.example
+export NODE_IP="<PREFILL_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export NODE_IP="${NODE_IP:-${M_HOST}}"
 export MASTER_BIND_HOST="${MASTER_BIND_HOST:-$NODE_IP}"
 export MASTER_PORT="${MASTER_PORT:-50156}"
@@ -1695,13 +1650,13 @@ export METADATA_PORT="${METADATA_PORT:-8095}"
 export CLIENT_TTL="${CLIENT_TTL:-60}"
 
 exec mooncake_master \
-  --rpc_address="$MASTER_BIND_HOST" \
-  --rpc_port="$MASTER_PORT" \
-  --metrics_port="$MASTER_METRICS_PORT" \
+  --rpc_address="<PREFILL_IP>" \
+  --rpc_port=50156 \
+  --metrics_port=9014 \
   --enable_http_metadata_server=true \
-  --http_metadata_server_host="$METADATA_BIND_HOST" \
-  --http_metadata_server_port="$METADATA_PORT" \
-  --client_ttl="$CLIENT_TTL" \
+  --http_metadata_server_host="<PREFILL_IP>" \
+  --http_metadata_server_port=8095 \
+  --client_ttl=60 \
   --logtostderr=true \
   --minloglevel=0
 ```
@@ -1709,34 +1664,26 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-export NODE_IP=prefill.example
+export NODE_IP="<PREFILL_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export NODE_IP="${NODE_IP:-${M_HOST}}"
 export MASTER_HOST="${MASTER_HOST:-${M_HOST}}"
 export MASTER_PORT="${MASTER_PORT:-50156}"
 export METADATA_PORT="${METADATA_PORT:-8095}"
-
 export STORE_BIND_HOST="${STORE_BIND_HOST:-$NODE_IP}"
 export STORE_PORT="${STORE_PORT:-50052}"
 export STORE_HTTP_PORT="${STORE_HTTP_PORT:-9300}"
@@ -1751,44 +1698,37 @@ export MC_MS_AUTO_DISC=1
 export MC_CUSTOM_TOPO_JSON=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo_mooncake.json
 
 exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
-  --host="$STORE_BIND_HOST" \
-  --port="$STORE_PORT" \
-  --master_server_address="$MASTER_HOST:$MASTER_PORT" \
-  --metadata_server="http://$MASTER_HOST:$METADATA_PORT/metadata" \
-  --protocol="$MOONCAKE_PROTOCOL" \
-  --device_names="$RDMA_DEVICES" \
-  --global_segment_size="$STORE_GLOBAL_SEGMENT_SIZE" \
+  --host="<PREFILL_IP>" \
+  --port=50052 \
+  --master_server_address=<PREFILL_IP>:50156 \
+  --metadata_server=http://<PREFILL_IP>:8095/metadata \
+  --protocol=rdma \
+  --device_names=mlx5_0 \
+  --global_segment_size=100gb \
   --enable_http_server=true \
-  --http_port="$STORE_HTTP_PORT"
+  --http_port=9300
 ```
 
 #### Encoder
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-encoder-pycache
 
 ulimit -s 67108864
@@ -1803,13 +1743,11 @@ export SGLANG_CUSTOM_ALLREDUCE_INPUT_FENCE=thread0
 export ALLREDUCE_STREAM_WITH_COMPUTE=1
 export HIP_KERNEL_EVENT_SYSTENFENCE=1
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
-
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
 export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export SGLANG_CREATE_EXTEND_AFTER_DECODE_SPEC_INFO=1
@@ -1818,34 +1756,27 @@ export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
 export SGLANG_CREATE_CHUNKED_PREFIX_CACHE_KV_INDICES=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=1
 export HIP_GRAPH_USE_CMD_CACHE=0
-
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
 export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
 export SGLANG_OPT_USE_TILELANG_MHC_POST=1
 export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
-
 export SGLANG_DISABLE_CUDNN_CHECK=1
 export W8A8_SUPPORT_METHODS=1
-
 export SGLANG_MM_BUFFER_SIZE_MB=512
 export SGLANG_VLM_CACHE_SIZE_MB=10240
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENCODER_IMAGE_PROCESSOR_USE_GPU=1
 export SGLANG_ENCODER_MM_LOAD_WORKERS=8
 export SGLANG_ENCODER_GLM_VIDEO_DECODE_WORKERS=4
 export SGLANG_VLM_MAX_PATCHES_PER_VIT=10000
 export SGLANG_VLM_MAX_IMAGES_PER_VIT=40
-
 export MOONCAKE_PROTOCOL=rdma
 export SGLANG_MC_RDMA_POOL_MAX_MB=4096
 export MC_TCP_ENABLE_CONNECTION_POOL=true
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export SERVED_MODEL_NAME=glm-vlm-epd
 export ENCODER_TP=1
 export HIP_VISIBLE_DEVICES=${ENCODER_GPU}
@@ -1854,7 +1785,6 @@ export ENCODER_MEM_FRACTION=0.60
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
 export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
-
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
 export GPU_MAX_HW_QUEUES=3
@@ -1867,12 +1797,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend ${ENCODER_TRANSFER_BACKEND} \
-  --disaggregation-ib-device ${EPD_RDMA_DEVICES} \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_2 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static ${ENCODER_MEM_FRACTION} \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -1882,36 +1812,28 @@ sglang serve \
 #### P node 0
 
 ```bash
-export NODE_IP=prefill.example
+export NODE_IP="<PREFILL_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 ulimit -s 67108864
 export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
 unset NCCL_MIN_NCHANNELS
 unset NCCL_MAX_NCHANNELS
-
 export HSA_ENABLE_COREDUMP=1
 export USE_DCU_CUSTOM_ALLREDUCE=0
 export SGLANG_USE_AITER_AR=0
@@ -1924,14 +1846,12 @@ export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export SGLANG_ASSIGN_EXTEND_CACHE_LOCS=1
 export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=1
 export HIP_GRAPH_USE_CMD_CACHE=0
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
@@ -1939,7 +1859,6 @@ export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
 export SGLANG_OPT_USE_TILELANG_MHC_POST=1
 export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
-
 export ROCSHMEM_GDA_NUM_QPS_DEFAULT_CTX=288
 export ROCSHMEM_MAX_NUM_CONTEXTS=60
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
@@ -1961,14 +1880,12 @@ export SGLANG_DSA_KPOOL_AITER_TOPK=1
 export SGLANG_KERNEL_KPOOL_TOPK_SORT_WRITEBACK=1
 export SGLANG_USE_HICACHE_OPTIMIZATION_KERNEL=1
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export SGLANG_SCHEDULER_MAX_RECV_PER_POLL=8
 export SGLANG_UVICORN_WORKER_STARTUP_TIMEOUT=1800
 export SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=600
 export SGLANG_DISAGGREGATION_WAITING_TIMEOUT=1800
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1800
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 export MOONCAKE_LOCAL_HOSTNAME=${P_HOST}
 export MOONCAKE_TE_META_DATA_SERVER=http://${M_HOST}:8095/metadata
 export MOONCAKE_MASTER=${M_HOST}:50156
@@ -1977,10 +1894,8 @@ export MOONCAKE_GLOBAL_SEGMENT_SIZE=0GB
 export MOONCAKE_CHECK_SERVER=0
 export SGLANG_KV_LAYOUT_HCU_FA=0
 export MOONCAKE_STANDALONE_STORAGE=0
-
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -1988,9 +1903,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -2001,7 +1916,7 @@ sglang serve \
   --disable-chunked-prefix-cache \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device mlx5_0 \
   --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-mamba-cache-size 96 \
@@ -2023,7 +1938,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node "${GPU_NUMA[@]}" \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --reasoning-parser glm45 \
   --tool-call-parser glm47 \
   --grammar-backend xgrammar \
@@ -2044,29 +1959,22 @@ sglang serve \
 #### D node 0
 
 ```bash
-export NODE_IP=decode-rank0.example
+export NODE_IP="<DECODE_RANK0_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -2076,7 +1984,6 @@ export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-f
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
-
 unset SGLANG_KERNEL_API_LOGLEVEL
 unset SGLANG_KERNEL_API_LOGDEST
 export HSA_ENABLE_COREDUMP=1
@@ -2091,7 +1998,6 @@ export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export W8A8_SUPPORT_METHODS=3
@@ -2099,7 +2005,6 @@ export SGLANG_ASSIGN_EXTEND_CACHE_LOCS=1
 export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=0
 export HIP_GRAPH_USE_CMD_CACHE=0
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
@@ -2109,7 +2014,6 @@ export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 unset PRINT_MOE_ARGS
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
 unset ROCSHMEM_DISABLE_HDP_FLUSH
-
 export ROCSHMEM_GDA_NUM_QPS_DEFAULT_CTX=288
 export ROCSHMEM_MAX_NUM_CONTEXTS=96
 export ROCSHMEM_HEAP_SIZE=1073741824
@@ -2117,7 +2021,6 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export ROCSHMEM_IB_GID_INDEX=3
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
-
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
 export SGLANG_NCCL_ALL_GATHER_IN_OVERLAP_SCHEDULER_SYNC_BATCH=1
@@ -2134,7 +2037,6 @@ export SGLANG_DSA_HCU_USE_LIGHTOP_DECODE_GATHER=1
 export SGLANG_USE_AITER_CHUNK_GATED_DELTA_H_HIP=1
 export SGLANG_USE_FUSED_SILU_MUL_CLAMP_QUANT=1
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export TOKENIZERS_PARALLELISM=false
 export RAYON_NUM_THREADS=1
 export OMP_NUM_THREADS=1
@@ -2145,7 +2047,6 @@ export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 export SGLANG_KDA_USE_TILELANG_VERIFY=1
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -2153,14 +2054,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 0 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -2188,7 +2089,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device mlx5_0 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -2202,36 +2103,29 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node "${GPU_NUMA[@]}" \
+  --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec
 ```
 
 #### D node 1
 
 ```bash
-export NODE_IP=decode-rank1.example
+export NODE_IP="<DECODE_RANK1_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -2241,7 +2135,6 @@ export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-f
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
-
 unset SGLANG_KERNEL_API_LOGLEVEL
 unset SGLANG_KERNEL_API_LOGDEST
 export HSA_ENABLE_COREDUMP=1
@@ -2256,7 +2149,6 @@ export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export W8A8_SUPPORT_METHODS=3
@@ -2264,7 +2156,6 @@ export SGLANG_ASSIGN_EXTEND_CACHE_LOCS=1
 export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=0
 export HIP_GRAPH_USE_CMD_CACHE=0
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
@@ -2274,7 +2165,6 @@ export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 unset PRINT_MOE_ARGS
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
 unset ROCSHMEM_DISABLE_HDP_FLUSH
-
 export ROCSHMEM_GDA_NUM_QPS_DEFAULT_CTX=288
 export ROCSHMEM_MAX_NUM_CONTEXTS=96
 export ROCSHMEM_HEAP_SIZE=1073741824
@@ -2282,7 +2172,6 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export ROCSHMEM_IB_GID_INDEX=3
-
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
 export SGLANG_NCCL_ALL_GATHER_IN_OVERLAP_SCHEDULER_SYNC_BATCH=1
@@ -2299,7 +2188,6 @@ export SGLANG_DSA_HCU_USE_LIGHTOP_DECODE_GATHER=1
 export SGLANG_USE_AITER_CHUNK_GATED_DELTA_H_HIP=1
 export SGLANG_USE_FUSED_SILU_MUL_CLAMP_QUANT=1
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export TOKENIZERS_PARALLELISM=false
 export RAYON_NUM_THREADS=1
 export OMP_NUM_THREADS=1
@@ -2310,7 +2198,6 @@ export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 export SGLANG_KDA_USE_TILELANG_VERIFY=1
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -2318,14 +2205,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 1 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -2353,7 +2240,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device mlx5_0 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -2367,37 +2254,30 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node "${GPU_NUMA[@]}" \
+  --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
+export P_HOST="<PREFILL_IP>"
 export M_HOST=$P_HOST
-
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
 export NCCL_IB_HCA="=${IB_DEVICES//,/:1,}:1"
 export NCCL_IB_GID_INDEX=3
 export ROCSHMEM_IB_GID_INDEX=3
 export MC_IB_GID_INDEX=3
-
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-
 export NO_PROXY='*'
 export no_proxy='*'
 
@@ -2406,8 +2286,8 @@ python3 -m sglang_router.launch_router \
   --port 30001 \
   --prometheus-port 11025 \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --policy cache_aware \
   --request-timeout-secs 72000 \
   --worker-startup-timeout-secs 3600 \
@@ -2417,7 +2297,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo_mooncake.json)。
 
@@ -2426,18 +2306,11 @@ python3 -m sglang_router.launch_router \
 #### Mooncake Master
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 export NODE_IP="${NODE_IP:-${M_HOST}}"
 export MASTER_BIND_HOST="${MASTER_BIND_HOST:-$NODE_IP}"
 export MASTER_PORT="${MASTER_PORT:-50156}"
@@ -2452,13 +2325,13 @@ command -v mooncake_master >/dev/null 2>&1 || {
 }
 
 exec mooncake_master \
-  --rpc_address="$MASTER_BIND_HOST" \
-  --rpc_port="$MASTER_PORT" \
-  --metrics_port="$MASTER_METRICS_PORT" \
+  --rpc_address="<PREFILL_IP>" \
+  --rpc_port=50156 \
+  --metrics_port=9014 \
   --enable_http_metadata_server=true \
-  --http_metadata_server_host="$METADATA_BIND_HOST" \
-  --http_metadata_server_port="$METADATA_PORT" \
-  --client_ttl="$CLIENT_TTL" \
+  --http_metadata_server_host="<PREFILL_IP>" \
+  --http_metadata_server_port=8095 \
+  --client_ttl=60 \
   --logtostderr=true \
   --minloglevel=0
 ```
@@ -2466,23 +2339,15 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 export NODE_IP="${NODE_IP:-${M_HOST}}"
 export MASTER_HOST="${MASTER_HOST:-${M_HOST}}"
 export MASTER_PORT="${MASTER_PORT:-50156}"
 export METADATA_PORT="${METADATA_PORT:-8095}"
-
 export STORE_BIND_HOST="${STORE_BIND_HOST:-$NODE_IP}"
 export STORE_PORT="${STORE_PORT:-50052}"
 export STORE_HTTP_PORT="${STORE_HTTP_PORT:-9300}"
@@ -2502,30 +2367,24 @@ command -v mooncake_client >/dev/null 2>&1 || {
 }
 
 exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
-  --host="$STORE_BIND_HOST" \
-  --port="$STORE_PORT" \
-  --master_server_address="$MASTER_HOST:$MASTER_PORT" \
-  --metadata_server="http://$MASTER_HOST:$METADATA_PORT/metadata" \
-  --protocol="$MOONCAKE_PROTOCOL" \
-  --device_names="$RDMA_DEVICES" \
-  --global_segment_size="$STORE_GLOBAL_SEGMENT_SIZE" \
+  --host="<PREFILL_IP>" \
+  --port=50052 \
+  --master_server_address=<PREFILL_IP>:50156 \
+  --metadata_server=http://<PREFILL_IP>:8095/metadata \
+  --protocol=rdma \
+  --device_names=shca_0,shca_1,shca_2,shca_3 \
+  --global_segment_size=100gb \
   --enable_http_server=true \
-  --http_port="$STORE_HTTP_PORT"
+  --http_port=9300
 ```
 
 #### Encoder
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export PYTHONPYCACHEPREFIX=/tmp/glm53-encoder-pycache
@@ -2542,13 +2401,11 @@ export SGLANG_CUSTOM_ALLREDUCE_INPUT_FENCE=thread0
 export ALLREDUCE_STREAM_WITH_COMPUTE=1
 export HIP_KERNEL_EVENT_SYSTENFENCE=1
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
-
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
 export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export SGLANG_CREATE_EXTEND_AFTER_DECODE_SPEC_INFO=1
@@ -2557,41 +2414,33 @@ export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
 export SGLANG_CREATE_CHUNKED_PREFIX_CACHE_KV_INDICES=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=1
 export HIP_GRAPH_USE_CMD_CACHE=0
-
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
 export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
 export SGLANG_OPT_USE_TILELANG_MHC_POST=1
 export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
-
 export SGLANG_DISABLE_CUDNN_CHECK=1
 export W8A8_SUPPORT_METHODS=1
-
 export SGLANG_MM_BUFFER_SIZE_MB=512
 export SGLANG_VLM_CACHE_SIZE_MB=10240
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENCODER_IMAGE_PROCESSOR_USE_GPU=1
 export SGLANG_ENCODER_MM_LOAD_WORKERS=8
 export SGLANG_ENCODER_GLM_VIDEO_DECODE_WORKERS=4
 export SGLANG_VLM_MAX_PATCHES_PER_VIT=10000
 export SGLANG_VLM_MAX_IMAGES_PER_VIT=40
-
 export MOONCAKE_PROTOCOL=rdma
 export SGLANG_MC_RDMA_POOL_MAX_MB=4096
 export MC_TCP_ENABLE_CONNECTION_POOL=true
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export SERVED_MODEL_NAME=glm-vlm-epd
 export ENCODER_TP=1
 export ENCODER_MEM_FRACTION=0.60
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
 export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo.config
-
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
 export GPU_MAX_HW_QUEUES=3
@@ -2604,12 +2453,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend ${ENCODER_TRANSFER_BACKEND} \
-  --disaggregation-ib-device ${EPD_RDMA_DEVICES} \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static ${ENCODER_MEM_FRACTION} \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -2619,18 +2468,12 @@ sglang serve \
 #### P node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export P_HOST="<PREFILL_IP>"
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 ulimit -s 67108864
@@ -2689,7 +2532,6 @@ export SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=600
 export SGLANG_DISAGGREGATION_WAITING_TIMEOUT=1800
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1800
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 export MOONCAKE_LOCAL_HOSTNAME=${P_HOST}
 export MOONCAKE_TE_META_DATA_SERVER=http://${M_HOST}:8095/metadata
 export MOONCAKE_MASTER=${M_HOST}:50156
@@ -2698,10 +2540,8 @@ export MOONCAKE_GLOBAL_SEGMENT_SIZE=0GB
 export MOONCAKE_CHECK_SERVER=0
 export SGLANG_KV_LAYOUT_HCU_FA=0
 export MOONCAKE_STANDALONE_STORAGE=0
-
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -2709,9 +2549,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -2722,7 +2562,7 @@ sglang serve \
   --disable-chunked-prefix-cache \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-mamba-cache-size 96 \
@@ -2765,18 +2605,11 @@ sglang serve \
 #### D node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -2821,9 +2654,7 @@ export ROCSHMEM_MAX_NUM_CONTEXTS=96
 export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
-
 export ROCSHMEM_IB_GID_INDEX=0
-
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
@@ -2851,7 +2682,6 @@ export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 export SGLANG_KDA_USE_TILELANG_VERIFY=1
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -2859,14 +2689,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 0 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -2894,7 +2724,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -2915,18 +2745,11 @@ sglang serve \
 #### D node 1
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -2972,9 +2795,7 @@ export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
-
 export ROCSHMEM_IB_GID_INDEX=0
-
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
 export SGLANG_NCCL_ALL_GATHER_IN_OVERLAP_SCHEDULER_SYNC_BATCH=1
@@ -3001,7 +2822,6 @@ export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 export SGLANG_KDA_USE_TILELANG_VERIFY=1
 export SGLANG_TIMEOUT_KEEP_ALIVE=120
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -3009,14 +2829,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W8A8-INT8" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 1 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -3044,7 +2864,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization w8a8_int8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device ${IB_DEVICES} \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -3065,28 +2885,21 @@ sglang serve \
 #### Router
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export M_HOST=prefill.example
-
+export M_HOST="<PREFILL_IP>"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-
-export ROUTER_HOST=decode-rank0.example
+export ROUTER_HOST="<DECODE_RANK0_IP>"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 export NO_PROXY='*'
 export no_proxy='*'
 
 python3 -m sglang_router.launch_router \
-  --host ${ROUTER_HOST} \
+  --host <DECODE_RANK0_IP> \
   --port 30001 \
   --prometheus-port 11025 \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --policy cache_aware \
   --request-timeout-secs 72000 \
   --worker-startup-timeout-secs 3600 \
@@ -3100,7 +2913,6 @@ python3 -m sglang_router.launch_router \
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export RESULT_DIR
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
@@ -3136,7 +2948,6 @@ unset PRINT_MOE_ARGS
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
 unset ROCSHMEM_DISABLE_HDP_FLUSH
 export GPU_MAX_HW_QUEUES=3
-
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_USE_FUSED_RMS_QUANT=1
 export SGLANG_USE_FUSED_SILU_MUL_QUANT=1
@@ -3153,9 +2964,7 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 export ROCBLAS_TENSILE_LIBPATH=/opt/dtk/tuning/IFB-fp8/library_gpu6
-
 export SGLANG_USE_FP8_W8A8_MOE=1
 export LIGHTOP_MQA_LOGITS_BETA=1
 
@@ -3199,21 +3008,14 @@ sglang serve \
 
 ### GLM-5.3-Flash-Channel-FP8-w8a8 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3230,8 +3032,7 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
-export PREFILL_NCCL_PORT=7198
-export DECODE_NCCL_PORT=7199
+
 ulimit -s 67108864
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
@@ -3298,16 +3099,16 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend ${ENCODER_TRANSFER_BACKEND} \
-  --disaggregation-ib-device ${EPD_RDMA_DEVICES} \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --dtype bfloat16 \
   --enable-metrics \
   --log-requests \
   --log-requests-level 1 \
   --enable-request-time-stats-logging \
   --mm-attention-backend fa3 \
-  --mem-fraction-static ${ENCODER_MEM_FRACTION} \
-  --numa-node ${ENCODER_NUMA_NODE:-0} \
+  --mem-fraction-static 0.10 \
+  --numa-node 0 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache
@@ -3316,14 +3117,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3340,8 +3134,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
-export PREFILL_NCCL_PORT=7198
-export DECODE_NCCL_PORT=7199
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export HSA_ENABLE_COREDUMP=1
@@ -3424,24 +3216,24 @@ sglang serve \
   --model-path hygon/GLM-5.3-Flash-Channel-FP8-w8a8 \
   --served-model-name "hygon/GLM-5.3-Flash-Channel-FP8-w8a8" \
   --trust-remote-code \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
   --chunked-prefill-size 32768 \
   --max-prefill-tokens 32768 \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --disaggregation-bootstrap-port 8998 \
-  --nccl-port ${PREFILL_NCCL_PORT} \
+  --nccl-port 7198 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
   --disable-chunked-prefix-cache \
   --disaggregation-mode prefill \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-transfer-backend mooncake \
-  --mem-fraction-static ${P_MEM_FRACTION:-0.8} \
+  --mem-fraction-static 0.8 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
   --mamba-scheduler-strategy extra_buffer \
@@ -3459,9 +3251,9 @@ sglang serve \
   --nsa-prefill-backend flashmla_auto \
   --nsa-decode-backend flashmla_kv \
   --kv-cache-dtype fp8_e4m3 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-hierarchical-cache \
-  --hicache-size ${P_HICACHE_SIZE:-12} \
+  --hicache-size 12 \
   --hicache-write-policy write_through \
   --hicache-io-backend kernel \
   --hicache-mem-layout layer_first \
@@ -3479,14 +3271,7 @@ sglang serve \
 #### D node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3503,8 +3288,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
-export PREFILL_NCCL_PORT=7198
-export DECODE_NCCL_PORT=7199
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export ROCSHMEM_ALLOWED_IBV_DEVICES="${IB_DEVICES}"
@@ -3607,16 +3390,16 @@ export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/fp8/hipblaslt.config"
 sglang serve \
   --nnodes 2 \
   --node-rank 0 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-Channel-FP8-w8a8 \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --disaggregation-bootstrap-port 8998 \
-  --nccl-port ${DECODE_NCCL_PORT} \
+  --nccl-port 7199 \
   --served-model-name "hygon/GLM-5.3-Flash-Channel-FP8-w8a8" \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --random-seed 42 \
@@ -3645,7 +3428,7 @@ sglang serve \
   --linear-attn-backend triton \
   --kv-cache-dtype fp8_e4m3 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -3657,21 +3440,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-linear-replayssm-spec
 ```
 
 #### D node 1
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3688,8 +3464,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
-export PREFILL_NCCL_PORT=7198
-export DECODE_NCCL_PORT=7199
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export ROCSHMEM_ALLOWED_IBV_DEVICES="${IB_DEVICES}"
@@ -3792,16 +3566,16 @@ export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/fp8/hipblaslt.config"
 sglang serve \
   --nnodes 2 \
   --node-rank 1 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-Channel-FP8-w8a8 \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --disaggregation-bootstrap-port 8998 \
-  --nccl-port ${DECODE_NCCL_PORT} \
+  --nccl-port 7199 \
   --served-model-name "hygon/GLM-5.3-Flash-Channel-FP8-w8a8" \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --random-seed 42 \
@@ -3830,7 +3604,7 @@ sglang serve \
   --linear-attn-backend triton \
   --kv-cache-dtype fp8_e4m3 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -3842,21 +3616,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-linear-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3873,17 +3640,15 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
-export PREFILL_NCCL_PORT=7198
-export DECODE_NCCL_PORT=7199
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
-  --host "${ROUTER_HOST}" \
+  --host 0.0.0.0 \
   --port 30001 \
-  --prometheus-port "${ROUTER_PROM_PORT}" \
+  --prometheus-port 11025 \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --policy cache_aware \
   --request-timeout-secs 72000 \
   --worker-startup-timeout-secs 3600 \
@@ -3893,7 +3658,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1100 17x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -3902,14 +3667,7 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3995,12 +3753,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -4010,14 +3768,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4100,9 +3851,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -4114,8 +3865,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -4137,7 +3888,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -4161,14 +3912,7 @@ sglang serve \
 #### D node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4188,7 +3932,6 @@ export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -4257,22 +4000,21 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 export ROCBLAS_TENSILE_LIBPATH="/opt/dtk/tuning/int4/library_gpu6"
 export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/int4/hipblaslt.config"
 
 sglang serve \
   --nnodes 1 \
   --node-rank 0 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W4A8-INT4 \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -4301,7 +4043,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -4315,21 +4057,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4354,9 +4089,9 @@ export no_proxy='*'
 
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
-  --host "${ROUTER_HOST}" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
+  --host 0.0.0.0 \
   --port 30001 \
   --request-timeout-secs 64000 \
   --policy round_robin \
@@ -4365,7 +4100,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1100 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -4374,14 +4109,7 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4467,12 +4195,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -4482,14 +4210,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4572,9 +4293,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -4586,8 +4307,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -4609,7 +4330,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -4633,14 +4354,7 @@ sglang serve \
 #### D node 0
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4660,7 +4374,6 @@ export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -4729,22 +4442,21 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 export ROCBLAS_TENSILE_LIBPATH="/opt/dtk/tuning/int4/library_gpu6"
 export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/int4/hipblaslt.config"
 
 sglang serve \
   --nnodes 2 \
   --node-rank 0 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W4A8-INT4 \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -4773,7 +4485,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -4787,21 +4499,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-kda-replayssm-spec
 ```
 
 #### D node 1
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4821,7 +4526,6 @@ export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -4890,22 +4594,21 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 export ROCBLAS_TENSILE_LIBPATH="/opt/dtk/tuning/int4/library_gpu6"
 export HIPBLASLT_TUNING_OVERRIDE_FILE="/opt/dtk/tuning/int4/hipblaslt.config"
 
 sglang serve \
   --nnodes 2 \
   --node-rank 1 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W4A8-INT4 \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -4934,7 +4637,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -4948,21 +4651,14 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
-export ROUTER_PROM_PORT=11025
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4987,9 +4683,9 @@ export no_proxy='*'
 
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
-  --host "${ROUTER_HOST}" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
+  --host 0.0.0.0 \
   --port 30001 \
   --request-timeout-secs 64000 \
   --policy round_robin \
@@ -4998,7 +4694,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 17x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -5007,23 +4703,15 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 
 export ENCODER_GPU=1
-
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5037,16 +4725,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
@@ -5112,12 +4797,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_2 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -5127,21 +4812,14 @@ sglang serve \
 #### P node 0
 
 ```bash
-export NODE_IP=prefill.example
+export NODE_IP="<PREFILL_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5155,16 +4833,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -5228,9 +4903,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -5242,8 +4917,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${PD_IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device mlx5_0 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -5265,7 +4940,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -5289,21 +4964,14 @@ sglang serve \
 #### D node 0
 
 ```bash
-export NODE_IP=decode-rank0.example
+export NODE_IP="<DECODE_RANK0_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5317,16 +4985,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -5402,10 +5067,10 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -5434,7 +5099,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${PD_IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -5448,30 +5113,22 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 
 export ENCODER_GPU=1
-
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5485,24 +5142,21 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
-  --host "${ROUTER_HOST}" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
+  --host <ENCODER_IP> \
   --port 30001 \
   --request-timeout-secs 64000 \
   --policy round_robin \
@@ -5511,7 +5165,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -5520,23 +5174,15 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 #### Encoder
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 
 export ENCODER_GPU=1
-
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5550,16 +5196,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
@@ -5625,12 +5268,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device mlx5_2 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -5640,21 +5283,14 @@ sglang serve \
 #### P node 0
 
 ```bash
-export NODE_IP=prefill.example
+export NODE_IP="<PREFILL_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5668,16 +5304,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -5741,9 +5374,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -5755,8 +5388,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${PD_IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device mlx5_0 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -5778,7 +5411,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 1 1 2 2 3 3 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -5802,21 +5435,14 @@ sglang serve \
 #### D node 0
 
 ```bash
-export NODE_IP=decode-rank0.example
+export NODE_IP="<DECODE_RANK0_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5830,16 +5456,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -5913,15 +5536,15 @@ export HSA_USE_SVM=0
 sglang serve \
   --nnodes 2 \
   --node-rank 0 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W4A8-INT4 \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -5950,7 +5573,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${PD_IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -5964,28 +5587,21 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec
 ```
 
 #### D node 1
 
 ```bash
-export NODE_IP=decode-rank1.example
+export NODE_IP="<DECODE_RANK1_IP>"
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5999,16 +5615,13 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -6082,15 +5695,15 @@ export HSA_USE_SVM=0
 sglang serve \
   --nnodes 2 \
   --node-rank 1 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --model-path hygon/GLM-5.3-Flash-W4A8-INT4 \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
@@ -6119,7 +5732,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${PD_IB_DEVICES}" \
+  --disaggregation-ib-device mlx5_0 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -6133,30 +5746,22 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec
 ```
 
 #### Router
 
 ```bash
-export NODE_IP=encoder.example
+export NODE_IP="<ENCODER_IP>"
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
 GPU_NUMA=(3 1 1 0 7 5 5 4)
 
 export ENCODER_GPU=1
-
 export PD_IB_DEVICES=mlx5_2
-
-export E_HOST=encoder.example
-export P_HOST=prefill.example
-export D0_HOST=decode-rank0.example
-export D1_HOST=decode-rank1.example
-export E_PORT=18080
-export BOOTSTRAP_PORT=8998
+export E_HOST="<ENCODER_IP>"
 export ROUTER_HOST=$E_HOST
-export ROUTER_PROM_PORT=11025
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -6170,24 +5775,21 @@ export NCCL_IB_GID_INDEX=3
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
 export MOONCAKE_PROTOCOL=rdma
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-
 export NUMA_NODES="${GPU_NUMA[*]}"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int4-pycache
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
 export NCCL_ASYNC_ERROR_HANDLING=1
 export GPU_MAX_HW_QUEUES=3
-
 unset ROCBLAS_TENSILE_LIBPATH HIPBLASLT_TUNING_OVERRIDE_FILE
-
 unset ROCSHMEM_TOPO_FILE_FORCE MC_CUSTOM_TOPO_JSON
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
-  --host "${ROUTER_HOST}" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
+  --host <ENCODER_IP> \
   --port 30001 \
   --request-timeout-secs 64000 \
   --policy round_robin \
@@ -6196,7 +5798,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 17x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -6206,20 +5808,12 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 
@@ -6235,13 +5829,11 @@ export SGLANG_CUSTOM_ALLREDUCE_INPUT_FENCE=thread0
 export ALLREDUCE_STREAM_WITH_COMPUTE=1
 export HIP_KERNEL_EVENT_SYSTENFENCE=1
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
-
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
 export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export SGLANG_KVALLOC_KERNEL=1
@@ -6251,40 +5843,32 @@ export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
 export SGLANG_CREATE_CHUNKED_PREFIX_CACHE_KV_INDICES=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=1
 export HIP_GRAPH_USE_CMD_CACHE=0
-
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
 export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
 export SGLANG_OPT_USE_TILELANG_MHC_POST=1
 export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
-
 export SGLANG_DISABLE_CUDNN_CHECK=1
 export W8A8_SUPPORT_METHODS=1
-
 export SGLANG_MM_BUFFER_SIZE_MB=512
 export SGLANG_VLM_CACHE_SIZE_MB=10240
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENCODER_IMAGE_PROCESSOR_USE_GPU=1
 export SGLANG_ENCODER_MM_LOAD_WORKERS=8
 export SGLANG_ENCODER_GLM_VIDEO_DECODE_WORKERS=4
 export SGLANG_VLM_MAX_PATCHES_PER_VIT=10000
 export SGLANG_VLM_MAX_IMAGES_PER_VIT=40
-
 export MOONCAKE_PROTOCOL=rdma
 export SGLANG_MC_RDMA_POOL_MAX_MB=4096
 export MC_TCP_ENABLE_CONNECTION_POOL=true
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export SERVED_MODEL_NAME=glm-vlm-epd
 export ENCODER_TP="${ENCODER_TP:-1}"
 export ENCODER_MEM_FRACTION="${ENCODER_MEM_FRACTION:-0.60}"
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
-
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
 export GPU_MAX_HW_QUEUES=3
@@ -6297,12 +5881,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -6313,20 +5897,12 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENABLE_SPEC_V2=1
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -6385,7 +5961,6 @@ export SGLANG_SCHEDULER_MAX_RECV_PER_POLL=8
 export SGLANG_UVICORN_WORKER_STARTUP_TIMEOUT=1800
 export SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=600
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -6393,9 +5968,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -6407,8 +5982,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -6430,7 +6005,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 3 2 1 4 7 6 5 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -6455,20 +6030,12 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -6513,7 +6080,6 @@ export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export ROCSHMEM_IB_GID_INDEX=0
-
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
@@ -6539,7 +6105,6 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -6547,14 +6112,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 1 \
   --node-rank 0 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -6582,7 +6147,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -6596,7 +6161,7 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 3 2 1 4 7 6 5 \
   --enable-kda-replayssm-spec
 ```
 
@@ -6604,27 +6169,19 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export NO_PROXY='*'
 export no_proxy='*'
 
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --host 0.0.0.0 \
   --port 30001 \
   --request-timeout-secs 64000 \
@@ -6634,7 +6191,7 @@ python3 -m sglang_router.launch_router \
 
 ### GLM-5.3-Flash-W4A8-INT4 PD BW1000 25x SGLang 0.5.18
 
-网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
+网卡类型为 shca。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中形如 `<ENCODER_IP>` 的占位符替换为实际节点 IP，等待后端就绪后启动 Router。
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
@@ -6646,20 +6203,12 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 
@@ -6675,13 +6224,11 @@ export SGLANG_CUSTOM_ALLREDUCE_INPUT_FENCE=thread0
 export ALLREDUCE_STREAM_WITH_COMPUTE=1
 export HIP_KERNEL_EVENT_SYSTENFENCE=1
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
-
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
 export HIP_KERNEL_BATCH_CEILING=100
 export GPU_FORCE_BLIT_COPY_SIZE=16
 export HSA_KERNARG_POOL_SIZE=8388608
 export ROC_AQL_QUEUE_SIZE=131072
-
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_ROCM_USE_AITER_MOE=0
 export SGLANG_KVALLOC_KERNEL=1
@@ -6691,40 +6238,32 @@ export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
 export SGLANG_GET_LAST_LOC=1
 export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
 export SGLANG_CREATE_CHUNKED_PREFIX_CACHE_KV_INDICES=1
-
 export HIP_GRAPH_ACCUMULATE_DISPATCH=1
 export HIP_GRAPH_USE_CMD_CACHE=0
-
 export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
 export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
 export SGLANG_OPT_USE_TILELANG_MHC_POST=1
 export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
 export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
-
 export SGLANG_DISABLE_CUDNN_CHECK=1
 export W8A8_SUPPORT_METHODS=1
-
 export SGLANG_MM_BUFFER_SIZE_MB=512
 export SGLANG_VLM_CACHE_SIZE_MB=10240
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENCODER_IMAGE_PROCESSOR_USE_GPU=1
 export SGLANG_ENCODER_MM_LOAD_WORKERS=8
 export SGLANG_ENCODER_GLM_VIDEO_DECODE_WORKERS=4
 export SGLANG_VLM_MAX_PATCHES_PER_VIT=10000
 export SGLANG_VLM_MAX_IMAGES_PER_VIT=40
-
 export MOONCAKE_PROTOCOL=rdma
 export SGLANG_MC_RDMA_POOL_MAX_MB=4096
 export MC_TCP_ENABLE_CONNECTION_POOL=true
 export MC_ENABLE_DEST_DEVICE_AFFINITY=1
-
 export SERVED_MODEL_NAME=glm-vlm-epd
 export ENCODER_TP="${ENCODER_TP:-1}"
 export ENCODER_MEM_FRACTION="${ENCODER_MEM_FRACTION:-0.60}"
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
-
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
 export GPU_MAX_HW_QUEUES=3
@@ -6737,12 +6276,12 @@ sglang serve \
   --port 18080 \
   --trust-remote-code \
   --encoder-only \
-  --encoder-transfer-backend "${ENCODER_TRANSFER_BACKEND}" \
-  --disaggregation-ib-device "${EPD_RDMA_DEVICES}" \
+  --encoder-transfer-backend mooncake \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --dtype bfloat16 \
   --enable-metrics \
   --mm-attention-backend fa3 \
-  --mem-fraction-static "${ENCODER_MEM_FRACTION}" \
+  --mem-fraction-static 0.60 \
   --watchdog-timeout 3600000 \
   --disable-radix-cache \
   --enable-prefix-mm-cache \
@@ -6753,20 +6292,12 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENABLE_SPEC_V2=1
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -6825,7 +6356,6 @@ export SGLANG_SCHEDULER_MAX_RECV_PER_POLL=8
 export SGLANG_UVICORN_WORKER_STARTUP_TIMEOUT=1800
 export SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=600
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -6833,9 +6363,9 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
-  --host "prefill.example" \
+  --host "<PREFILL_IP>" \
   --port 30000 \
   --random-seed 42 \
   --context-length 1048576 \
@@ -6847,8 +6377,8 @@ sglang serve \
   --disaggregation-bootstrap-port 8998 \
   --disaggregation-mode prefill \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
-  --mem-fraction-static "${P_MEM_FRACTION:-0.85}" \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
+  --mem-fraction-static 0.85 \
   --mamba-full-memory-ratio 0.9 \
   --max-running-requests 16 \
   --max-mamba-cache-size 96 \
@@ -6870,7 +6400,7 @@ sglang serve \
   --quantization w8a8_int8 \
   --enable-dsa-cache-layer-split \
   --mla-kv-prefetch-ring-size 1 \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 3 2 1 4 7 6 5 \
   --enable-hierarchical-cache \
   --hicache-size 25 \
   --hicache-write-policy write_through \
@@ -6895,20 +6425,12 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -6953,7 +6475,6 @@ export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export ROCSHMEM_IB_GID_INDEX=0
-
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
@@ -6979,7 +6500,6 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -6987,14 +6507,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 0 \
-  --host "decode-rank0.example" \
+  --host "<DECODE_RANK0_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -7022,7 +6542,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -7036,7 +6556,7 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 3 2 1 4 7 6 5 \
   --enable-kda-replayssm-spec
 ```
 
@@ -7044,20 +6564,12 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -7102,7 +6614,6 @@ export ROCSHMEM_HEAP_SIZE=1073741824
 export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=96
 export ROCSHMEM_ALLOWED_IBV_DEVICES=${IB_DEVICES}
 export ROCSHMEM_IB_GID_INDEX=0
-
 export DEEPEP_ENABLE_LL_LAYERED_OPT=1
 export SGLANG_USE_DEEPGEMM_MOE=1
 export SGLANG_INT8_DEEPGEMM_ASM=1
@@ -7128,7 +6639,6 @@ export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
-
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 
 sglang serve \
@@ -7136,14 +6646,14 @@ sglang serve \
   --served-model-name "hygon/GLM-5.3-Flash-W4A8-INT4" \
   --trust-remote-code \
   --language-only \
-  --encoder-urls "http://encoder.example:18080" \
+  --encoder-urls "http://<ENCODER_IP>:18080" \
   --encoder-transfer-backend mooncake \
   --random-seed 648620208 \
   --nnodes 2 \
   --node-rank 1 \
-  --host "decode-rank1.example" \
+  --host "<DECODE_RANK1_IP>" \
   --port 30000 \
-  --dist-init-addr "decode-rank0.example:5000" \
+  --dist-init-addr "<DECODE_RANK0_IP>:5000" \
   --max-running-requests 128 \
   --disable-shared-experts-fusion \
   --disable-piecewise-cuda-graph \
@@ -7171,7 +6681,7 @@ sglang serve \
   --kv-cache-dtype fp8_e4m3 \
   --quantization slimquant_w4a8 \
   --disaggregation-transfer-backend mooncake \
-  --disaggregation-ib-device "${IB_DEVICES}" \
+  --disaggregation-ib-device shca_0,shca_1,shca_2,shca_3 \
   --disaggregation-mode decode \
   --speculative-algorithm EAGLE \
   --speculative-num-steps 5 \
@@ -7185,7 +6695,7 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=16 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --numa-node ${NUMA_NODES} \
+  --numa-node 0 3 2 1 4 7 6 5 \
   --enable-kda-replayssm-spec
 ```
 
@@ -7193,27 +6703,19 @@ sglang serve \
 
 ```bash
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-export D1_HOST="${D1_HOST:-decode-rank1.example}"
-export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
-export P_HOST="${P_HOST:-prefill.example}" P_PORT="${P_PORT:-8081}"
-export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
-export BOOTSTRAP_PORT=8998
-export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
-
+export ROUTER_HOST="${ROUTER_HOST:-<DECODE_RANK0_IP>}"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 export NO_PROXY='*'
 export no_proxy='*'
 
 python3 -m sglang_router.launch_router \
   --pd-disaggregation \
-  --prefill "http://prefill.example:30000" 8998 \
-  --decode "http://decode-rank0.example:30000" \
+  --prefill "http://<PREFILL_IP>:30000" 8998 \
+  --decode "http://<DECODE_RANK0_IP>:30000" \
   --host 0.0.0.0 \
   --port 30001 \
   --request-timeout-secs 64000 \
