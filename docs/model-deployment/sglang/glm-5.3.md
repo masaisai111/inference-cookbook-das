@@ -12,6 +12,10 @@ GLM-5.3 是智谱（Z.ai）推出的开放权重大语言模型，属于 GLM-5 �
 |  | FP8 W8A8 | [0.5.18](../docker_images.md) | BW1100 | 144G | 8 | IFB(DP8EP8) | [**`>_`**](#glm-53-channel-fp8-w8a8-ifb-bw1100-8x-sglang-0518-dp8ep8) |
 | [hygon/GLM-5.3-Channel-INT8-w8a8](https://www.modelscope.cn/models/hygon/GLM-5.3-Channel-INT8-w8a8) | INT8 W8A8 | [0.5.18](../docker_images.md) | BW1100 | 144G | 8 | IFB | [**`>_`**](#glm-53-channel-int8-w8a8-ifb-bw1100-8x-sglang-0518) |
 
+## GLM-5.3-Flash
+
+INT8、FP8 和 INT4 配置见 [GLM-5.3-Flash · SGLang](./glm-5.3-flash.md)。
+
 ## 启动命令
 
 ### GLM-5.3-Channel-FP8-w8a8 IFB scaleX40-3G 8x SGLang 0.5.18
