@@ -897,18 +897,10 @@ sglang serve \
 
 ### GLM-5.3-Flash-W8A8-INT8 IFB BW1100 8x SGLang 0.5.18
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
-set -eo pipefail
-
-
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
@@ -982,7 +974,6 @@ export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 
-
 sglang serve \
   --model-path hygon/GLM-5.3-Flash-W8A8-INT8 \
   --trust-remote-code \
@@ -1028,19 +1019,18 @@ sglang serve \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
   --numa-node 0 0 0 0 1 1 1 1 \
   --enable-kda-replayssm-spec \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 ### GLM-5.3-Flash-W8A8-INT8 PD BW1100 25x SGLang 0.5.18
 
 网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -1065,7 +1055,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
-set -eo pipefail
 ulimit -s 67108864
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
@@ -1147,10 +1136,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -1159,7 +1144,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -1176,7 +1160,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
-set -eo pipefail
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 ulimit -s 67108864
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -1303,13 +1286,12 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -1334,7 +1316,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
-set -eo pipefail
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -1472,7 +1453,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -1497,7 +1477,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
-set -eo pipefail
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
@@ -1659,7 +1638,6 @@ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export NUMA_NODES="0 0 1 1 2 2 3 3"
 export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-int8-pycache
-set -euo pipefail
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
@@ -1680,29 +1658,22 @@ python3 -m sglang_router.launch_router \
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-mlx/topo_mooncake.json)。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Mooncake Master
 
 ```bash
-set -euo pipefail
-
 export NODE_IP=prefill.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -1723,7 +1694,6 @@ export METADATA_BIND_HOST="${METADATA_BIND_HOST:-$NODE_IP}"
 export METADATA_PORT="${METADATA_PORT:-8095}"
 export CLIENT_TTL="${CLIENT_TTL:-60}"
 
-
 exec mooncake_master \
   --rpc_address="$MASTER_BIND_HOST" \
   --rpc_port="$MASTER_PORT" \
@@ -1739,26 +1709,17 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -euo pipefail
-
 export NODE_IP=prefill.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
-export TOPO_MOONCAKE="${GLM53_CONFIG_DIR}/bw1000-mlx/topo_mooncake.json"
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -1787,8 +1748,7 @@ export MC_ENABLE_DEST_DEVICE_AFFINITY="${MC_ENABLE_DEST_DEVICE_AFFINITY:-1}"
 export MC_IB_GID_INDEX="${MC_IB_GID_INDEX:-3}"
 export MC_IB_PCI_RELAXED_ORDERING="${MC_IB_PCI_RELAXED_ORDERING:-0}"
 export MC_MS_AUTO_DISC=1
-export MC_CUSTOM_TOPO_JSON=${TOPO_MOONCAKE}
-
+export MC_CUSTOM_TOPO_JSON=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo_mooncake.json
 
 exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
   --host="$STORE_BIND_HOST" \
@@ -1805,9 +1765,6 @@ exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
 export NODE_IP=encoder.example
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -1815,17 +1772,11 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 export PD_IB_DEVICES=mlx5_2
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-mlx/topo.config"
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -1839,7 +1790,6 @@ export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-encoder-pycache
-set -eo pipefail
 
 ulimit -s 67108864
 
@@ -1903,7 +1853,7 @@ unset ROCR_VISIBLE_DEVICES CUDA_VISIBLE_DEVICES
 export ENCODER_MEM_FRACTION=0.60
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
 
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
@@ -1932,27 +1882,17 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
 export NODE_IP=prefill.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 export PD_IB_DEVICES=mlx5_0
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-mlx/topo.config"
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -1964,12 +1904,11 @@ export MC_IB_GID_INDEX=3
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-set -eo pipefail
 
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 ulimit -s 67108864
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
 unset NCCL_MIN_NCHANNELS
 unset NCCL_MAX_NCHANNELS
 
@@ -2097,7 +2036,7 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json" \
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json" \
   --enable-unified-cache-external-linker \
   --unified-cache-external-linker-backend mooncake
 ```
@@ -2105,26 +2044,17 @@ sglang serve \
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
 export NODE_IP=decode-rank0.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 export PD_IB_DEVICES=mlx5_0
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-mlx/topo.config"
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -2136,14 +2066,13 @@ export MC_IB_GID_INDEX=3
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-set -eo pipefail
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_NSA_FUSE_TOPK=1
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
@@ -2280,26 +2209,17 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
 export NODE_IP=decode-rank1.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 export PD_IB_DEVICES=mlx5_0
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-mlx/topo.config"
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -2311,14 +2231,13 @@ export MC_IB_GID_INDEX=3
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-set -eo pipefail
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_NSA_FUSE_TOPK=1
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-mlx/topo.config
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
@@ -2462,16 +2381,11 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 export PD_IB_DEVICES=mlx5_2
 
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=$P_HOST
-
 
 export NCCL_SOCKET_IFNAME=$SOCKET_IFNAME
 export GLOO_SOCKET_IFNAME=$SOCKET_IFNAME
@@ -2483,7 +2397,6 @@ export MC_IB_GID_INDEX=3
 export IB_DEVICES=$PD_IB_DEVICES
 export MC_ALLOWED_IBV_DEVICES=$IB_DEVICES
 export MOONCAKE_DEVICE=$IB_DEVICES
-set -euo pipefail
 
 export NO_PROXY='*'
 export no_proxy='*'
@@ -2508,25 +2421,16 @@ python3 -m sglang_router.launch_router \
 
 先启动 Mooncake Master 和 Store，并核对 [ROCSHMEM 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo.config) 和 [Mooncake 拓扑](./configs/glm-5.3-flash/bw1000-shca/topo_mooncake.json)。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Mooncake Master
 
 ```bash
-set -euo pipefail
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
-
 
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
@@ -2564,25 +2468,14 @@ exec mooncake_master \
 #### Mooncake Store
 
 ```bash
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -euo pipefail
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-export TOPO_MOONCAKE="${GLM53_CONFIG_DIR}/bw1000-shca/topo_mooncake.json"
 
 export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
@@ -2603,7 +2496,7 @@ export MC_ENABLE_DEST_DEVICE_AFFINITY="${MC_ENABLE_DEST_DEVICE_AFFINITY:-1}"
 export MC_IB_GID_INDEX="${MC_IB_GID_INDEX:-0}"
 export MC_IB_PCI_RELAXED_ORDERING="${MC_IB_PCI_RELAXED_ORDERING:-0}"
 export MC_MS_AUTO_DISC=1
-export MC_CUSTOM_TOPO_JSON=${TOPO_MOONCAKE}
+export MC_CUSTOM_TOPO_JSON=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo_mooncake.json
 
 mkdir -p "/mnt/log/store/prefill"
 
@@ -2627,23 +2520,12 @@ exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-shca/topo.config"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
 
@@ -2651,7 +2533,6 @@ export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export PYTHONPYCACHEPREFIX=/tmp/glm53-encoder-pycache
-set -eo pipefail
 
 ulimit -s 67108864
 
@@ -2713,7 +2594,7 @@ export ENCODER_TP=1
 export ENCODER_MEM_FRACTION=0.60
 export ENCODER_TRANSFER_BACKEND=mooncake
 export EPD_RDMA_DEVICES=${IB_DEVICES}
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo.config
 
 export NCCL_SOCKET_IFNAME=${SOCKET_IFNAME}
 export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
@@ -2742,35 +2623,22 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-shca/topo.config"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 
 export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-set -eo pipefail
 
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 ulimit -s 67108864
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo.config
 unset NCCL_MIN_NCHANNELS
 unset NCCL_MAX_NCHANNELS
 export HSA_ENABLE_COREDUMP=1
@@ -2893,7 +2761,7 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json" \
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json" \
   --enable-unified-cache-external-linker \
   --unified-cache-external-linker-backend mooncake
 ```
@@ -2901,36 +2769,24 @@ sglang serve \
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-shca/topo.config"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
 
 export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-set -eo pipefail
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_NSA_FUSE_TOPK=1
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo.config
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
@@ -3063,36 +2919,24 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
-export TOPO_FILE="${GLM53_CONFIG_DIR}/bw1000-shca/topo.config"
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
 
 export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-set -eo pipefail
 
 export PYTHONPYCACHEPREFIX=/tmp/glm53-pycache-fixed4
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_NSA_FUSE_TOPK=1
-export ROCSHMEM_TOPO_FILE_FORCE=${TOPO_FILE}
+export ROCSHMEM_TOPO_FILE_FORCE=./docs/model-deployment/sglang/configs/glm-5.3-flash/bw1000-shca/topo.config
 export NCCL_MIN_NCHANNELS=16
 export NCCL_MAX_NCHANNELS=16
 export SGLANG_DSA_FUSE_TOPK=1
@@ -3231,13 +3075,11 @@ export D0_HOST=decode-rank0.example
 export D1_HOST=decode-rank1.example
 export M_HOST=prefill.example
 
-
 export IB_DEVICES=shca_0,shca_1,shca_2,shca_3
 export SOCKET_IFNAME=ib0
 
 export ROUTER_HOST=decode-rank0.example
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
-set -euo pipefail
 
 export NO_PROXY='*'
 export no_proxy='*'
@@ -3259,9 +3101,6 @@ python3 -m sglang_router.launch_router \
 ### GLM-5.3-Flash-Channel-FP8-w8a8 IFB BW1100 8x SGLang 0.5.18
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export RESULT_DIR
 export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
@@ -3319,7 +3158,6 @@ export NUMEXPR_NUM_THREADS=1
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
 export HSA_USE_SVM=0
 
-
 export ROCBLAS_TENSILE_LIBPATH=/opt/dtk/tuning/IFB-fp8/library_gpu6
 
 export SGLANG_USE_FP8_W8A8_MOE=1
@@ -3367,15 +3205,11 @@ sglang serve \
 
 网卡类型为 mlx。配置参考 [IB 网卡](../../troubleshooting/common-issues.md#ib网卡)。将命令中的节点地址替换为实际地址，等待后端就绪后启动 Router。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -3486,10 +3320,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -eo pipefail
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -3498,7 +3328,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -3647,17 +3476,13 @@ sglang serve \
   --enable-cache-report \
   --enable-metrics \
   --tokenizer-worker-num=8 \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json" \
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json" \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}'
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -3843,10 +3668,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4058,7 +3879,6 @@ export PYTHONUNBUFFERED=1
 export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
 export PREFILL_NCCL_PORT=7198
 export DECODE_NCCL_PORT=7199
-set -euo pipefail
 export NO_PROXY='*'
 export no_proxy='*'
 python3 -m sglang_router.launch_router \
@@ -4081,18 +3901,11 @@ python3 -m sglang_router.launch_router \
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4201,15 +4014,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4218,7 +4022,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4356,19 +4159,12 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4530,12 +4326,6 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4583,18 +4373,11 @@ python3 -m sglang_router.launch_router \
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4703,15 +4486,6 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -4720,7 +4494,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=0.0.0.0
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
 export PD_IB_DEVICES="${IB_DEVICES}"
 export SOCKET_IFNAME=ens19f0
@@ -4858,19 +4631,12 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -5032,13 +4798,6 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -5200,12 +4959,6 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
-
-
-
-
-
 export E_HOST=encoder.example
 export P_HOST=prefill.example
 export D0_HOST=decode-rank0.example
@@ -5253,13 +5006,11 @@ python3 -m sglang_router.launch_router \
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
 export NODE_IP=encoder.example
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5268,8 +5019,6 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 
 export PD_IB_DEVICES=mlx5_2
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5382,17 +5131,12 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -eo pipefail
 export NODE_IP=prefill.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 
 export PD_IB_DEVICES=mlx5_0
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5402,7 +5146,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=$E_HOST
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -5544,22 +5287,18 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
 export NODE_IP=decode-rank0.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5720,7 +5459,6 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
 export NODE_IP=encoder.example
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5729,8 +5467,6 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 
 export PD_IB_DEVICES=mlx5_2
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5783,13 +5519,11 @@ python3 -m sglang_router.launch_router \
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
 export NODE_IP=encoder.example
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -5798,8 +5532,6 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 
 export PD_IB_DEVICES=mlx5_2
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5912,17 +5644,12 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -eo pipefail
 export NODE_IP=prefill.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 1 1 2 2 3 3)
 
 export PD_IB_DEVICES=mlx5_0
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -5932,7 +5659,6 @@ export E_PORT=18080
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST=$E_HOST
 export ROUTER_PROM_PORT=11025
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export PD_IB_DEVICES="${PD_IB_DEVICES:-$IB_DEVICES}"
 export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
 export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
@@ -6074,22 +5800,18 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
 export NODE_IP=decode-rank0.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -6253,16 +5975,12 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
 export NODE_IP=decode-rank1.example
 export SOCKET_IFNAME=ens61f0np0
 export IB_DEVICES=mlx5_0,mlx5_2,mlx5_4,mlx5_8
 GPU_NUMA=(0 0 0 0 1 1 1 1)
 
 export PD_IB_DEVICES=mlx5_0
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -6426,7 +6144,6 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
 export NODE_IP=encoder.example
 export SOCKET_IFNAME=ens66f0np0
 export IB_DEVICES=mlx5_2,mlx5_4,mlx5_6,mlx5_8
@@ -6435,8 +6152,6 @@ GPU_NUMA=(3 1 1 0 7 5 5 4)
 export ENCODER_GPU=1
 
 export PD_IB_DEVICES=mlx5_2
-
-
 
 export E_HOST=encoder.example
 export P_HOST=prefill.example
@@ -6489,21 +6204,12 @@ python3 -m sglang_router.launch_router \
 
 Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -6512,13 +6218,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
@@ -6612,17 +6316,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -6631,14 +6325,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export SGLANG_ENABLE_SPEC_V2=1
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
@@ -6761,22 +6452,13 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -6785,13 +6467,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -6927,15 +6607,7 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -6944,13 +6616,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export NO_PROXY='*'
 export no_proxy='*'
@@ -6974,21 +6644,12 @@ Encoder 和 Prefill 使用 INT8 权重，Decode 使用 INT4 权重。
 
 25 卡配置为 Encoder 分配独立 GPU。Encoder 与 Decode 共卡的部署需要单独验证显存。
 
-在仓库根目录执行，或将 `GLM53_CONFIG_DIR` 设为 [公共配置](./configs/glm-5.3-flash/ep_config.json) 所在目录。
+从仓库根目录执行，Prefill 或 IFB 命令会读取 [ep_config.json](./configs/glm-5.3-flash/ep_config.json)。
 
 #### Encoder
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -6997,13 +6658,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
 export SGLANG_PYSPY_DUMP_BEFORE_CRASH=0
@@ -7097,17 +6756,7 @@ sglang serve \
 #### P node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-export GLM53_CONFIG_DIR="${GLM53_CONFIG_DIR:-$PWD/docs/model-deployment/sglang/configs/glm-5.3-flash}"
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -7116,14 +6765,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
-export EP_CONFIG="${GLM53_CONFIG_DIR}/ep_config.json"
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export SGLANG_ENABLE_SPEC_V2=1
 unset SGLANG_SIMULATE_ACC_LEN SGLANG_SIMULATE_ACC_METHOD SGLANG_SIMULATED_EXPERT_BALANCE
@@ -7246,22 +6892,13 @@ sglang serve \
   --enable-metrics \
   --tokenizer-worker-num=8 \
   --json-model-override-args '{"index_share_for_mtp_iteration": true}' \
-  --deepep-config "${GLM53_CONFIG_DIR}/ep_config.json"
+  --deepep-config "./docs/model-deployment/sglang/configs/glm-5.3-flash/ep_config.json"
 ```
 
 #### D node 0
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -7270,13 +6907,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -7412,16 +7047,7 @@ sglang serve \
 #### D node 1
 
 ```bash
-export SGLANG_USE_MODELSCOPE=1
-set -eo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -7430,13 +7056,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export SGLANG_ENABLE_RUNTIME_FAST_PATH=1
 export SGLANG_HCU_SPEC_ASYNC_SCHEDULING=1
@@ -7572,15 +7196,7 @@ sglang serve \
 #### Router
 
 ```bash
-set -euo pipefail
-
-
-
-
 export PYTHONPYCACHEPREFIX=/tmp/sglang-pycache-main_glm53_flash_feature_cleanup
-
-
-
 
 export D1_HOST="${D1_HOST:-decode-rank1.example}"
 export E_HOST=encoder.example ENCODER_PORT="${ENCODER_PORT:-18080}"
@@ -7589,13 +7205,11 @@ export D0_HOST="${D0_HOST:-decode-rank0.example}" D_PORT="${D_PORT:-8083}"
 export BOOTSTRAP_PORT=8998
 export ROUTER_HOST="${ROUTER_HOST:-decode-rank0.example}" ROUTER_PORT="${ROUTER_PORT:-30002}"
 
-
 export IB_DEVICES="${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
 export NUMA_NODES="${NUMA_NODES:-0 3 2 1 4 7 6 5}"
 export SOCKET_IFNAME="${SOCKET_IFNAME:-ib0}"
 export NCCL_SOCKET_IFNAME="$SOCKET_IFNAME" GLOO_SOCKET_IFNAME="$SOCKET_IFNAME"
 export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
-
 
 export NO_PROXY='*'
 export no_proxy='*'
