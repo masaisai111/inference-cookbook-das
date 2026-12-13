@@ -13,3 +13,8 @@ E、P、D 分别指 Encoder、Prefill 和 Decode。
 
 - [ep_config.json](./configs/glm-5.3-flash/ep_config.json) 保存公共 DeepEP dispatch/combine 参数。
 
+## 方案
+
+| 模型权重 | 量化 | 硬件和网卡 | 部署方式 | 启动命令 |
+| --- | --- | --- | --- | --- |
+| [GLM-5.3-Flash-W8A8-INT8](https://www.modelscope.cn/models/hygon/GLM-5.3-Flash-W8A8-INT8) | INT8 | BW1100 mlx | 25 卡 EPD / 8 卡 IFB | [启动命令](./glm-5.3-flash/int8-bw1100-mlx.md) |
