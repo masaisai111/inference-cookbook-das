@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -eo pipefail
+source "$(dirname "$0")/config.sh"
+cd "${WORK_DIR}"
+ulimit -s 67108864
+export NCCL_MIN_NCHANNELS=16
+export NCCL_MAX_NCHANNELS=16
+export SGLANG_ENABLE_SPEC_V2=1
+export HSA_ENABLE_COREDUMP=1
+export USE_DCU_CUSTOM_ALLREDUCE=0
+export SGLANG_USE_AITER_AR=0
+export SGLANG_CUSTOM_ALLREDUCE_INPUT_FENCE=thread0
+export ALLREDUCE_STREAM_WITH_COMPUTE=1
+export HIP_KERNEL_EVENT_SYSTENFENCE=1
+export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
+export HIP_KERNEL_BATCH_CEILING=100
+export GPU_FORCE_BLIT_COPY_SIZE=16
+export HSA_KERNARG_POOL_SIZE=8388608
+export ROC_AQL_QUEUE_SIZE=131072
+export SGLANG_USE_LIGHTOP=1
+export SGLANG_ROCM_USE_AITER_MOE=0
+export SGLANG_KVALLOC_KERNEL=1
+export SGLANG_CREATE_EXTEND_AFTER_DECODE_SPEC_INFO=1
+export SGLANG_ASSIGN_EXTEND_CACHE_LOCS=1
+export SGLANG_ASSIGN_REQ_TO_TOKEN_POOL=1
+export SGLANG_GET_LAST_LOC=1
+export SGLANG_CREATE_FLASHMLA_KV_INDICES_TRITON=1
+export SGLANG_CREATE_CHUNKED_PREFIX_CACHE_KV_INDICES=1
+export HIP_GRAPH_ACCUMULATE_DISPATCH=1
+export HIP_GRAPH_USE_CMD_CACHE=0
+export SGLANG_ROCM_USE_AITER_TILELANG_MHC=1
+export SGLANG_OPT_USE_TILELANG_MHC_PRE=1
+export SGLANG_OPT_USE_TILELANG_MHC_POST=1
+export SGLANG_OPT_DEEPGEMM_HC_PRENORM=0
+export SGLANG_OPT_SWIGLU_CLAMP_FUSION=0
+export SGLANG_DISABLE_CUDNN_CHECK=1
+export W8A8_SUPPORT_METHODS=1
+export SGLANG_MM_BUFFER_SIZE_MB=512
+export SGLANG_VLM_CACHE_SIZE_MB=10240
+export SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
+export SGLANG_ENCODER_IMAGE_PROCESSOR_USE_GPU=1
+export SGLANG_ENCODER_MM_LOAD_WORKERS=8
+export SGLANG_ENCODER_MAX_CONCURRENT_VIDEO=4
+export SGLANG_ENCODER_GLM_VIDEO_DECODE_WORKERS=4
+export SGLANG_VLM_MAX_PATCHES_PER_VIT=10000
+export SGLANG_VLM_MAX_IMAGES_PER_VIT=40
+export MOONCAKE_PROTOCOL=rdma
+export SGLANG_MC_RDMA_POOL_MAX_MB=4096
+export SGLANG_MC_RDMA_POOL_MAX_BUFFERS=16
+export MC_TCP_ENABLE_CONNECTION_POOL=true
+export MC_ENABLE_DEST_DEVICE_AFFINITY=1
+export GLM_ENABLE_ENCODER_SESSION_ID_HEADER=1
+export SERVED_MODEL_NAME=glm-vlm-epd
+export HIP_VISIBLE_DEVICES="${ENCODER_GPU:-0}"
+export ENCODER_TP="${ENCODER_TP:-1}"
+export ENCODER_MEM_FRACTION="${ENCODER_MEM_FRACTION:-0.10}"
+export ENCODER_TRANSFER_BACKEND=mooncake
+export EPD_RDMA_DEVICES="${IB_DEVICES}"
+export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
+export GLOO_SOCKET_IFNAME=${NCCL_SOCKET_IFNAME}
+export GPU_MAX_HW_QUEUES=3
+exec python3 -m sglang.launch_server \
+    --model-path ${MODEL_PATH} \
+    --tp-size ${ENCODER_TP} \
+    --served-model-name ${SERVED_MODEL_NAME} \
+    --host 0.0.0.0 \
+    --port ${E_PORT} \
+    --trust-remote-code \
+    --encoder-only \
+    --encoder-transfer-backend ${ENCODER_TRANSFER_BACKEND} \
+    --disaggregation-ib-device ${EPD_RDMA_DEVICES} \
+    --dtype bfloat16 \
+    --enable-metrics \
+    --log-requests \
+    --log-requests-level 1 \
+    --enable-request-time-stats-logging \
+    --mm-attention-backend fa3 \
+    --mem-fraction-static ${ENCODER_MEM_FRACTION} \
+    --numa-node ${ENCODER_NUMA_NODE:-0} \
+    --watchdog-timeout 3600000 \
+    --disable-radix-cache \
+    --enable-prefix-mm-cache \
+    2>&1 | tee "${RESULT_DIR}/encoder-$(date +%Y%m%d-%H%M%S).log"

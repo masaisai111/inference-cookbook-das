@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+_CFG_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export WORK_DIR="${_CFG_DIR}"
+export RESULT_DIR="${_CFG_DIR}/log"
+export E_HOST="${E_HOST:?Set E_HOST to the Encoder node IP}"
+export P_HOST="${P_HOST:?Set P_HOST to the Prefill node IP}"
+export D0_HOST="${D0_HOST:?Set D0_HOST to the Decode rank 0 node IP}"
+export D1_HOST="${D1_HOST:?Set D1_HOST to the Decode rank 1 node IP}"
+export E_PORT=18080
+export P_PORT=8080
+export D_PORT=8080
+export DIST_PORT=20000
+export BOOTSTRAP_PORT=8998
+export ROUTER_HOST=0.0.0.0
+export ROUTER_PORT=31025
+export ROUTER_PROM_PORT=11025
+export MODEL_PATH="/models/GLM-5.3-Flash-Channel-FP8-w8a8"
+export EP_CONFIG="${_CFG_DIR}/ep_config.json"
+export IB_DEVICES=mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_8,mlx5_9
+export PD_IB_DEVICES="${IB_DEVICES}"
+export SOCKET_IFNAME=ens19f0
+export NCCL_SOCKET_IFNAME="${SOCKET_IFNAME}"
+export GLOO_SOCKET_IFNAME="${SOCKET_IFNAME}"
+export NCCL_IB_HCA="${IB_DEVICES}"
+export ROCSHMEM_ALLOWED_IBV_DEVICES="${IB_DEVICES}"
+export ROCSHMEM_IB_GID_INDEX=0
+export MC_ALLOWED_IBV_DEVICES="${IB_DEVICES}"
+export MC_GID_INDEX=0
+export MC_ENABLE_DEST_DEVICE_AFFINITY=1
+export MOONCAKE_PROTOCOL=rdma
+export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export NUMA_NODES="0 0 1 1 2 2 3 3"
+export PYTHONUNBUFFERED=1
+export PYTHONPYCACHEPREFIX=/tmp/glm53-fp8-pycache
+mkdir -p "${RESULT_DIR}"
+export PREFILL_NCCL_PORT=7198
+export DECODE_NCCL_PORT=7199

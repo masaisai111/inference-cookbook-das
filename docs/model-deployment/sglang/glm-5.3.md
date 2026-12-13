@@ -881,6 +881,10 @@ sglang serve \
   --mem-fraction-static 0.9
 ```
 
+## GLM-5.3-Flash FP8 EPD 示例
+
+BW1100 mlx 环境使用 1 卡 Encoder、8 卡 Prefill 和 16 卡 Decode。脚本、启动顺序和 DeepEP 配置见 [GLM-5.3-Flash FP8 EPD](./configs/glm-5.3-flash-fp8-bw1100-epd/README.md)。
+
 ## API 调用
 
 ### IFB
