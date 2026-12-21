@@ -1009,7 +1009,6 @@ P/D 服务端口分别填写 `<P_port>` 和 `<D_port>`，Router 端口填写 `<r
 #### P node
 
 ```bash
-export USE_DCU_CUSTOM_ALLREDUCE=0
 export SGLANG_USE_AITER_AR=0
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
@@ -1085,7 +1084,6 @@ sglang serve \
 ```bash
 export NCCL_NET_PLUGIN=shca
 export NCCL_IB_HCA=shca_0:1,shca_1:1,shca_2:1,shca_4:1
-export USE_DCU_CUSTOM_ALLREDUCE=0
 export SGLANG_USE_AITER_AR=0
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
