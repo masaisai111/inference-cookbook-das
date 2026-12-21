@@ -289,7 +289,7 @@ sglang serve \
 ```
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_USE_OPT_CAT=1
-export USE_DCU_CUSTOM_ALLREDUCE=1
+export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -318,7 +318,7 @@ python3 -m sglang.launch_server \
   --tp-size 8 \
   --pp-size 1 \
   --mem-fraction-static 0.9 \
-  --attention-backend dcu_mla \
+  --attention-backend hcu_mla \
   --enable-torch-compile \
   --numa-node 0 0 0 0 1 1 1 1 \
   --chunked-prefill-size -1 \
@@ -335,7 +335,7 @@ python3 -m sglang.launch_server \
 ```
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_USE_OPT_CAT=1
-export USE_DCU_CUSTOM_ALLREDUCE=1
+export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -368,7 +368,7 @@ python3 -m sglang.launch_server \
   --tp-size 8 \
   --pp-size 1 \
   --mem-fraction-static 0.9 \
-  --attention-backend dcu_mla \
+  --attention-backend hcu_mla \
   --numa-node 0 0 1 1 2 2 3 3 \
   --chunked-prefill-size -1 \
   --max-running-requests 512 \
@@ -382,7 +382,7 @@ python3 -m sglang.launch_server \
 ```
 export SGLANG_USE_LIGHTOP=1
 export SGLANG_USE_OPT_CAT=1
-export USE_DCU_CUSTOM_ALLREDUCE=1
+export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -415,7 +415,7 @@ python3 -m sglang.launch_server \
   --tp-size 8 \
   --pp-size 1 \
   --mem-fraction-static 0.9 \
-  --attention-backend dcu_mla \
+  --attention-backend hcu_mla \
   --numa-node 0 0 1 1 2 2 3 3 \
   --chunked-prefill-size -1 \
   --max-running-requests 512 \
