@@ -82,7 +82,6 @@ sglang serve \
 ### Qwen3-VL-4B-Instruct BF16 SGLang 0.5.12 BW1100 144G 4x TP4 mlx
 
 ```bash
-export USE_DCU_CUSTOM_ALLREDUCE=1
 export SGLANG_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -325,7 +324,6 @@ sglang serve \
 ### Qwen3-VL-30B-A3B-Thinking BF16 SGLang 0.5.12 BW1100 144G 1x TP1 mlx
 
 ```bash
-export USE_DCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -601,7 +599,6 @@ sglang serve \
 
 ```bash
 set -e
-export USE_DCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -897,7 +894,6 @@ sglang serve \
 ### Qwen3-VL-235B-A22B-Instruct BF16 SGLang 0.5.12 BW1100 144G 4x TP4 mlx
 
 ```bash
-export USE_DCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
