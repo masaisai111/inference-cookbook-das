@@ -169,7 +169,6 @@ python3 -m sglang_router.launch_router \
 
 ```bash
 export SGLANG_USE_MODELSCOPE=1
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -211,7 +210,6 @@ sglang serve \
 #### P节点 
 ```bash
 export SGLANG_USE_MODELSCOPE=1
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -252,7 +250,6 @@ sglang serve \
 #### D节点
 ```bash
 export SGLANG_USE_MODELSCOPE=1
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000

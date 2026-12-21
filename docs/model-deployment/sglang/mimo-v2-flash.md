@@ -61,7 +61,6 @@ sglang serve \
 
 ```bash
 export SGLANG_USE_LIGHTOP=1
-export SGLANG_KV_LAYOUT_HCU_FA=0
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_USE_AITER_FP8_ASM_MOE=1
 export SGLANG_USE_MODELSCOPE=1
@@ -524,7 +523,6 @@ python3 -m sglang_router.launch_router \
 
 ```bash
 export SGLANG_USE_LIGHTOP=1
-export SGLANG_KV_LAYOUT_HCU_FA=0
 export SGLANG_ENABLE_SPEC_V2=1
 export SGLANG_USE_FP8_W8A8_MOE=1
 export SGLANG_USE_MODELSCOPE=1
