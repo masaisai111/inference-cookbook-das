@@ -196,7 +196,6 @@ sglang serve \
 ### MiniMax-M2.5-bf16 BF16 SGLang 0.5.12 BW1100 144G 8x TP4DP2 mlx
 
 ```bash
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -672,7 +671,6 @@ sglang serve \
 ### MiniMax-M2.5-Channel-INT8-w8a8 INT8 W8A8 SGLang 0.5.12 BW1100 144G 8x TP4DP2 mlx
 
 ```bash
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -1153,7 +1151,6 @@ python3 -m sglang_router.launch_router \
 
 ```bash
 export SGLANG_USE_MODELSCOPE=1
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000

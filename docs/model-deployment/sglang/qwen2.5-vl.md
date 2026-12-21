@@ -186,7 +186,6 @@ sglang serve \
 ### Qwen2.5-VL-32B-Instruct BF16 SGLang 0.5.12 BW1100 144G 2x TP2 mlx
 
 ```bash
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
@@ -479,7 +478,6 @@ sglang serve \
 ### Qwen2.5-VL-72B-Instruct BF16 SGLang 0.5.12 BW1100 144G 4x TP4 mlx
 
 ```bash
-export USE_HCU_CUSTOM_ALLREDUCE=1
 export SGL_CHUNKED_PREFIX_CACHE_THRESHOLD=0
 export SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT=1200
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x40000
